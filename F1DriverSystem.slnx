@@ -7,4 +7,7 @@
   <Project Path="F1DriverSystem.Tests/F1DriverSystem.Tests.csproj" />
   <Project Path="F1DriverSystem.ConsoleApp/F1DriverSystem.ConsoleApp.csproj" Id="ce90b445-45dc-4cec-9e10-cb35c22e5fbb" />
   <Project Path="F1DriverSystem.WinFormsApp/F1DriverSystem.WinFormsApp.csproj" Id="70d381f5-038d-4658-b259-6e88f04a7339" />
+  <Project Path="F1DriverSystem.ViewModels/F1DriverSystem.ViewModels.csproj" />
+  <Project Path="F1DriverSystem.WpfView/F1DriverSystem.WpfView.csproj" />
+  <Project Path="F1DriverSystem.WpfLauncher/F1DriverSystem.WpfLauncher.csproj" />
 </Solution>

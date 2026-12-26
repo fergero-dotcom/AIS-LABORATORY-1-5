@@ -43,8 +43,8 @@ namespace F1DriverSystem.WinFormsApp
         public void SetTeams(IReadOnlyList<string> teams)
         {
             cmbFilterTeam.Items.Clear();
-            if (teams != null)
-                cmbFilterTeam.Items.AddRange(teams.Cast<object>().ToArray());
+            if (teams == null) return;
+            foreach (string team in teams) cmbFilterTeam.Items.Add(team);
         }
 
         public void ShowDrivers(IReadOnlyList<DriverDto> drivers)

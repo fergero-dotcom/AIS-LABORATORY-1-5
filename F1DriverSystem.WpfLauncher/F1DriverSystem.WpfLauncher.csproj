@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\F1DriverSystem.Shared\F1DriverSystem.Shared.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.ViewModels\F1DriverSystem.ViewModels.csproj" />
+    <ProjectReference Include="..\F1DriverSystem.WpfView\F1DriverSystem.WpfView.csproj" />
+    <None Include="..\App.config" Link="App.config" />
+  </ItemGroup>
+</Project>

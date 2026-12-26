@@ -27,6 +27,7 @@ namespace F1DriverSystem.Tests
                     SaveScenarios();
                     ContractScenarios();
                     PresenterScenarios();
+                    ViewModelScenarios.Run(Check);
                     Console.WriteLine("Database integration tests NOT RUN. Use --database on Windows with SQL Server.");
                 }
                 else if (args.Length == 1 && args[0] == "--database")
