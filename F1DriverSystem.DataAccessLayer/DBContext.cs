@@ -45,6 +45,8 @@ namespace F1DriverSystem.DataAccessLayer
         /// Набор сущностей этапов (таблица Races).
         /// </summary>
         public DbSet<Race> Races { get; set; }
+        /// <summary>Результаты этапов.</summary>
+        public DbSet<RaceResult> Results { get; set; }
 
         /// <summary>
         /// Настраивает отображение сущностей на таблицы базы данных.
@@ -63,6 +65,15 @@ namespace F1DriverSystem.DataAccessLayer
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.None);
             modelBuilder.Entity<Race>().Property(x => x.Name).IsRequired().IsMaxLength();
             modelBuilder.Entity<Race>().Property(x => x.Country).IsRequired().IsMaxLength();
+
+            modelBuilder.Entity<RaceResult>().ToTable("RaceResults", "dbo").HasKey(x => x.Id);
+            modelBuilder.Entity<RaceResult>().Property(x => x.Id)
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.None);
+            // Связи задают верный порядок команд: результаты удаляются раньше этапа и гонщика.
+            modelBuilder.Entity<RaceResult>().HasRequired(x => x.Race).WithMany()
+                .HasForeignKey(x => x.RaceId).WillCascadeOnDelete(false);
+            modelBuilder.Entity<RaceResult>().HasRequired(x => x.Driver).WithMany()
+                .HasForeignKey(x => x.DriverId).WillCascadeOnDelete(false);
             base.OnModelCreating(modelBuilder);
         }
     }

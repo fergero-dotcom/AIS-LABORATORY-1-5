@@ -21,6 +21,8 @@ namespace F1DriverSystem.WinFormsApp
             this.btnCalculateAvg = new System.Windows.Forms.Button();
             this.lblAvgPoints = new System.Windows.Forms.Label();
             this.cmbFilterTeam = new System.Windows.Forms.ComboBox();
+            this.btnRaces = new System.Windows.Forms.Button();
+            this.btnStandings = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewDrivers)).BeginInit();
             this.SuspendLayout();
 
@@ -57,6 +59,22 @@ namespace F1DriverSystem.WinFormsApp
             this.btnResetFilter.TabIndex = 2;
             this.btnResetFilter.UseVisualStyleBackColor = true;
             this.btnResetFilter.Click += new System.EventHandler(this.btnResetFilter_Click);
+
+            this.btnRaces.Name = "btnRaces";
+            this.btnRaces.Text = "Этапы и результаты";
+            this.btnRaces.Location = new System.Drawing.Point(608, 12);
+            this.btnRaces.Size = new System.Drawing.Size(130, 30);
+            this.btnRaces.TabIndex = 9;
+            this.btnRaces.UseVisualStyleBackColor = true;
+            this.btnRaces.Click += new System.EventHandler(this.btnRaces_Click);
+
+            this.btnStandings.Name = "btnStandings";
+            this.btnStandings.Text = "Чемпионат";
+            this.btnStandings.Location = new System.Drawing.Point(750, 12);
+            this.btnStandings.Size = new System.Drawing.Size(122, 30);
+            this.btnStandings.TabIndex = 10;
+            this.btnStandings.UseVisualStyleBackColor = true;
+            this.btnStandings.Click += new System.EventHandler(this.btnStandings_Click);
 
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Text = "Добавить";
@@ -104,7 +122,7 @@ namespace F1DriverSystem.WinFormsApp
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(884, 521);
-            this.MinimumSize = new System.Drawing.Size(660, 360);
+            this.MinimumSize = new System.Drawing.Size(900, 360);
             this.Name = "MainForm";
             this.Text = "Система учёта гонщиков Формулы-1";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -117,6 +135,8 @@ namespace F1DriverSystem.WinFormsApp
             this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnCalculateAvg);
             this.Controls.Add(this.lblAvgPoints);
+            this.Controls.Add(this.btnRaces);
+            this.Controls.Add(this.btnStandings);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewDrivers)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -130,6 +150,8 @@ namespace F1DriverSystem.WinFormsApp
         private System.Windows.Forms.Button btnResetFilter;
         private System.Windows.Forms.Button btnCalculateAvg;
         private System.Windows.Forms.Label lblAvgPoints;
+        private System.Windows.Forms.Button btnRaces;
+        private System.Windows.Forms.Button btnStandings;
         private System.Windows.Forms.ComboBox cmbFilterTeam;
     }
 }

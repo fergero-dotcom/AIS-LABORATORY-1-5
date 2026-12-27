@@ -20,6 +20,9 @@ namespace F1DriverSystem.DataAccessLayer
         /// </summary>
         IRepository<Race> Races { get; }
 
+        /// <summary>Репозиторий результатов этапов, входящий в эту единицу работы.</summary>
+        IRepository<RaceResult> Results { get; }
+
         /// <summary>
         /// Фиксирует все накопленные изменения.
         /// </summary>

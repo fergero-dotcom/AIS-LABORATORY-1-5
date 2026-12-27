@@ -82,4 +82,11 @@ namespace F1DriverSystem.DataAccessLayer
     {
         public RaceEntityMap() : base(typeof(Race), "Races", "Id", "Name", "Country", "Laps") { }
     }
+
+    /// <summary>Отображение результатов этапов на таблицу RaceResults.</summary>
+    internal sealed class RaceResultEntityMap : EntityMap
+    {
+        public RaceResultEntityMap()
+            : base(typeof(RaceResult), "RaceResults", "Id", "RaceId", "DriverId", "Position", "Points") { }
+    }
 }

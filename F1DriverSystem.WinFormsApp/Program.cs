@@ -12,7 +12,7 @@ namespace F1DriverSystem.WinFormsApp
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             MainForm mainForm = new MainForm();
-            using (PresenterBootstrapper.Start(mainForm))
+            using (PresenterBootstrapper.Start(mainForm, new WinFormsViewFactory()))
             {
                 Application.Run(mainForm);
             }

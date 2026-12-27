@@ -20,10 +20,10 @@ namespace F1DriverSystem.Presenter
             this.presenter = presenter;
         }
 
-        public static PresenterBootstrapper Start(IMainView mainView)
+        public static PresenterBootstrapper Start(IMainView mainView, IViewFactory viewFactory)
         {
             if (mainView == null) throw new ArgumentNullException(nameof(mainView));
-            IKernel kernel = new StandardKernel(new SimpleConfigModule(), new PresenterModule(mainView));
+            IKernel kernel = new StandardKernel(new SimpleConfigModule(), new PresenterModule(mainView, viewFactory));
             try
             {
                 MainPresenter presenter = kernel.Get<MainPresenter>();

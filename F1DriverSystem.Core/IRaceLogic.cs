@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using F1DriverSystem.Models;
 
@@ -8,6 +9,11 @@ namespace F1DriverSystem.Core
     /// </summary>
     public interface IRaceLogic
     {
+        /// <summary>
+        /// Возникает после успешного добавления, изменения или удаления этапа.
+        /// </summary>
+        event EventHandler RacesChanged;
+
         /// <summary>
         /// Возвращает все этапы по возрастанию ID.
         /// </summary>

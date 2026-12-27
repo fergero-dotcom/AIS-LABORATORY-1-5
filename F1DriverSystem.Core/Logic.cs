@@ -15,6 +15,7 @@ namespace F1DriverSystem.Core
         private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Driver> repository;
         private readonly IDriverAnalyticsService analytics;
+        private readonly IRaceResultRemover resultRemover;
 
         /// <summary>Возникает после успешного изменения данных о гонщиках.</summary>
         public event EventHandler DriversChanged;
@@ -23,13 +24,15 @@ namespace F1DriverSystem.Core
         /// <param name="repository">Репозиторий гонщиков.</param>
         /// <param name="unitOfWork">Единица работы, фиксирующая изменения репозитория.</param>
         /// <param name="analytics">Сервис аналитических расчётов.</param>
+        /// <param name="resultRemover">Удаляет результаты гонщика вместе с ним.</param>
         [Inject]
         public Logic(IRepository<Driver> repository, IUnitOfWork unitOfWork,
-            IDriverAnalyticsService analytics)
+            IDriverAnalyticsService analytics, IRaceResultRemover resultRemover)
         {
             this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
             this.unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             this.analytics = analytics ?? throw new ArgumentNullException(nameof(analytics));
+            this.resultRemover = resultRemover ?? throw new ArgumentNullException(nameof(resultRemover));
             if (!ReferenceEquals(repository, unitOfWork.Drivers))
                 throw new ArgumentException("Репозиторий должен принадлежать переданной единице работы.", nameof(repository));
         }
@@ -37,7 +40,7 @@ namespace F1DriverSystem.Core
         /// <summary>Сохраняет совместимость с клиентами, передающими единицу работы и аналитику.</summary>
         public Logic(IUnitOfWork unitOfWork, IDriverAnalyticsService analytics)
             : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Drivers,
-                unitOfWork, analytics)
+                unitOfWork, analytics, new RaceResultRemover(unitOfWork))
         {
         }
 
@@ -89,9 +92,11 @@ namespace F1DriverSystem.Core
             return repository.ReadById(id);
         }
 
-        /// <summary>Удаляет гонщика и сохраняет изменения; возвращает false, если запись не найдена.</summary>
+        /// <summary>Удаляет гонщика вместе с его результатами одной операцией; возвращает false, если запись не найдена.</summary>
         public bool DeleteDriver(int id)
         {
+            if (repository.ReadById(id) == null) return false;
+            resultRemover.RemoveByDriver(id);
             bool deleted = repository.Delete(id);
             if (deleted)
             {

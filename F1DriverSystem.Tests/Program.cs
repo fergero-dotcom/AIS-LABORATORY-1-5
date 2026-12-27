@@ -28,6 +28,7 @@ namespace F1DriverSystem.Tests
                     ContractScenarios();
                     PresenterScenarios();
                     ViewModelScenarios.Run(Check);
+                    ChampionshipScenarios.RunUnit(Check);
                     Console.WriteLine("Database integration tests NOT RUN. Use --database on Windows with SQL Server.");
                 }
                 else if (args.Length == 1 && args[0] == "--database")
@@ -59,7 +60,7 @@ namespace F1DriverSystem.Tests
             throw new Exception("Expected " + typeof(TException).Name + ": " + name);
         }
 
-        private static IUnitOfWork CreateUnitOfWork(string provider, string connectionString)
+        private static ITransactionalUnitOfWork CreateUnitOfWork(string provider, string connectionString)
         {
             if (string.Equals(provider, "Dapper", StringComparison.OrdinalIgnoreCase))
                 return new DapperUnitOfWork(connectionString);
@@ -180,10 +181,10 @@ namespace F1DriverSystem.Tests
                 var builder = new DbModelBuilder();
                 context.Configure(builder);
                 var model = builder.Build(new DbProviderInfo("System.Data.SqlClient", "2012"));
-                Check(model.ConceptualModel.EntityTypes.Count() == 2, "EF model: two entities");
+                Check(model.ConceptualModel.EntityTypes.Count() == 3, "EF model: three entities");
                 Check(model.ConceptualModel.EntityTypes.All(x => x.KeyProperties.Single().Name == "Id"),
                     "EF model: Id primary keys");
-                Check(model.StoreModel.EntityTypes.Count() == 2, "EF model: two tables");
+                Check(model.StoreModel.EntityTypes.Count() == 3, "EF model: three tables");
                 model.Compile();
                 Check(true, "EF model compiles");
             }
@@ -195,7 +196,12 @@ namespace F1DriverSystem.Tests
             var logic = new Logic(unitOfWork);
             var view = new FakeMainView();
 
-            using (var presenter = new MainPresenter(view, logic))
+            var raceLogic = new RaceLogic(unitOfWork);
+            var resultLogic = new RaceResultLogic(unitOfWork, new StandardPointsSystem());
+            var navigator = new Navigator(new FakeViewFactory(), logic, raceLogic, resultLogic,
+                new StandingsLogic(unitOfWork.Drivers, unitOfWork.Results, new StandingsCalculator()));
+
+            using (var presenter = new MainPresenter(view, logic, raceLogic, resultLogic, navigator))
             {
                 Check(view.Teams != null && view.Teams.Count > 0, "MVP Presenter sets teams");
                 Check(view.ShownDrivers != null && view.ShownDrivers.Count == 0, "MVP Presenter initial empty load");
@@ -271,6 +277,11 @@ namespace F1DriverSystem.Tests
                         DriverScenarios(unitOfWork, provider + " UoW");
                     using (var unitOfWork = CreateUnitOfWork(provider, connectionString))
                         RaceScenarios(unitOfWork, provider + " UoW");
+                    using (var unitOfWork = CreateUnitOfWork(provider, connectionString))
+                        ChampionshipScenarios.Results(unitOfWork, provider + " UoW", Check);
+                    string current = provider;
+                    ChampionshipScenarios.DatabaseAtomicity(
+                        () => CreateUnitOfWork(current, connectionString), provider + " UoW", Check);
                 }
 
                 var efDrivers = new EntityRepository<Driver>(connectionString);

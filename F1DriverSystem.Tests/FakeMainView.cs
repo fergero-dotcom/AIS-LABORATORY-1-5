@@ -16,6 +16,8 @@ namespace F1DriverSystem.Tests
         public event EventHandler FilterByTeamRequested;
         public event EventHandler ResetFilterRequested;
         public event EventHandler CalculateAverageRequested;
+        public event EventHandler RacesRequested;
+        public event EventHandler StandingsRequested;
 
         public DriverDto SelectedDriver { get; set; }
         public string FilterTeam { get; set; }
@@ -72,6 +74,8 @@ namespace F1DriverSystem.Tests
         public void RaiseDelete() { DeleteDriverRequested?.Invoke(this, EventArgs.Empty); }
         public void RaiseFilter() { FilterByTeamRequested?.Invoke(this, EventArgs.Empty); }
         public void RaiseResetFilter() { ResetFilterRequested?.Invoke(this, EventArgs.Empty); }
+        public void RaiseRaces() { RacesRequested?.Invoke(this, EventArgs.Empty); }
+        public void RaiseStandings() { StandingsRequested?.Invoke(this, EventArgs.Empty); }
         public void RaiseCalculateAverage() { CalculateAverageRequested?.Invoke(this, EventArgs.Empty); }
     }
 }

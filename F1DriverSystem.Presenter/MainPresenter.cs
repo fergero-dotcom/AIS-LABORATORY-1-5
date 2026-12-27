@@ -18,10 +18,17 @@ namespace F1DriverSystem.Presenter
 
         private readonly IMainView view;
         private readonly ILogic logic;
+        private readonly IRaceLogic raceLogic;
+        private readonly IRaceResultLogic resultLogic;
+        private readonly INavigator navigator;
         private bool disposed;
 
-        public MainPresenter(IMainView view, ILogic logic)
+        public MainPresenter(IMainView view, ILogic logic, IRaceLogic raceLogic,
+            IRaceResultLogic resultLogic, INavigator navigator)
         {
+            this.raceLogic = raceLogic ?? throw new ArgumentNullException(nameof(raceLogic));
+            this.resultLogic = resultLogic ?? throw new ArgumentNullException(nameof(resultLogic));
+            this.navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.logic = logic ?? throw new ArgumentNullException(nameof(logic));
 
@@ -32,8 +39,13 @@ namespace F1DriverSystem.Presenter
             this.view.FilterByTeamRequested += OnFilterByTeamRequested;
             this.view.ResetFilterRequested += OnResetFilterRequested;
             this.view.CalculateAverageRequested += OnCalculateAverageRequested;
+            this.view.RacesRequested += OnRacesRequested;
+            this.view.StandingsRequested += OnStandingsRequested;
 
             this.logic.DriversChanged += OnModelDriversChanged;
+            // Результаты и удаление этапа меняют очки гонщиков.
+            this.raceLogic.RacesChanged += OnModelDriversChanged;
+            this.resultLogic.ResultsChanged += OnModelDriversChanged;
 
             this.view.SetTeams(DefaultTeams);
             LoadAllDrivers();
@@ -113,6 +125,16 @@ namespace F1DriverSystem.Presenter
             view.ShowAveragePoints(logic.CalculateAveragePoints());
         }
 
+        private void OnRacesRequested(object sender, EventArgs e)
+        {
+            navigator.OpenRaces();
+        }
+
+        private void OnStandingsRequested(object sender, EventArgs e)
+        {
+            navigator.OpenStandings();
+        }
+
         public void Dispose()
         {
             if (disposed) return;
@@ -125,8 +147,12 @@ namespace F1DriverSystem.Presenter
             view.FilterByTeamRequested -= OnFilterByTeamRequested;
             view.ResetFilterRequested -= OnResetFilterRequested;
             view.CalculateAverageRequested -= OnCalculateAverageRequested;
+            view.RacesRequested -= OnRacesRequested;
+            view.StandingsRequested -= OnStandingsRequested;
 
             logic.DriversChanged -= OnModelDriversChanged;
+            raceLogic.RacesChanged -= OnModelDriversChanged;
+            resultLogic.ResultsChanged -= OnModelDriversChanged;
         }
     }
 }

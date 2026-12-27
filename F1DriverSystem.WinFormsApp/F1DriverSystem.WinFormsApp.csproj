@@ -9,7 +9,7 @@
     <ProjectReference Include="..\F1DriverSystem.Shared\F1DriverSystem.Shared.csproj" />
     <ProjectReference Include="..\F1DriverSystem.Presenter\F1DriverSystem.Presenter.csproj" />
     <None Include="..\App.config" Link="App.config" />
-    <Compile Update="MainForm.cs;EditDriverForm.cs">
+    <Compile Update="MainForm.cs;EditDriverForm.cs;DialogFormBase.cs;RacesForm.cs;RaceEditForm.cs;ResultsForm.cs;ResultEditForm.cs;StandingsForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="MainForm.Designer.cs">
@@ -17,6 +17,21 @@
     </Compile>
     <Compile Update="EditDriverForm.Designer.cs">
       <DependentUpon>EditDriverForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="RacesForm.Designer.cs">
+      <DependentUpon>RacesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="RaceEditForm.Designer.cs">
+      <DependentUpon>RaceEditForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ResultsForm.Designer.cs">
+      <DependentUpon>ResultsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ResultEditForm.Designer.cs">
+      <DependentUpon>ResultEditForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="StandingsForm.Designer.cs">
+      <DependentUpon>StandingsForm.cs</DependentUpon>
     </Compile>
   </ItemGroup>
 </Project>

@@ -19,6 +19,8 @@ namespace F1DriverSystem.WinFormsApp
         public event EventHandler FilterByTeamRequested;
         public event EventHandler ResetFilterRequested;
         public event EventHandler CalculateAverageRequested;
+        public event EventHandler RacesRequested;
+        public event EventHandler StandingsRequested;
 
         public MainForm()
         {
@@ -116,6 +118,16 @@ namespace F1DriverSystem.WinFormsApp
         private void btnCalculateAvg_Click(object sender, EventArgs e)
         {
             CalculateAverageRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void btnRaces_Click(object sender, EventArgs e)
+        {
+            RacesRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void btnStandings_Click(object sender, EventArgs e)
+        {
+            StandingsRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

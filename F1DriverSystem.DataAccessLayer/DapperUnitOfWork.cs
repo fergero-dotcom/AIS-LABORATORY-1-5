@@ -116,10 +116,13 @@ namespace F1DriverSystem.DataAccessLayer
             session = new DapperSession(connectionString);
             Drivers = new DapperRepository<Driver>(session);
             Races = new DapperRepository<Race>(session);
+            Results = new DapperRepository<RaceResult>(session);
         }
 
         public IRepository<Driver> Drivers { get; private set; }
         public IRepository<Race> Races { get; private set; }
+        /// <summary>Репозиторий результатов этапов.</summary>
+        public IRepository<RaceResult> Results { get; private set; }
         /// <summary>
         /// Показывает, есть ли транзакция, не открывая подключение.
         /// </summary>

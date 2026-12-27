@@ -12,22 +12,29 @@ namespace F1DriverSystem.Core
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Race> repository;
+        private readonly IRaceResultRemover resultRemover;
+
+        /// <summary>Возникает после успешного изменения этапов.</summary>
+        public event EventHandler RacesChanged;
 
         /// <summary>Получает репозиторий этапов и единицу работы, которой он принадлежит.</summary>
         /// <param name="repository">Репозиторий этапов.</param>
         /// <param name="unitOfWork">Единица работы, фиксирующая изменения репозитория.</param>
         [Inject]
-        public RaceLogic(IRepository<Race> repository, IUnitOfWork unitOfWork)
+        public RaceLogic(IRepository<Race> repository, IUnitOfWork unitOfWork,
+            IRaceResultRemover resultRemover)
         {
             this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
             this.unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+            this.resultRemover = resultRemover ?? throw new ArgumentNullException(nameof(resultRemover));
             if (!ReferenceEquals(repository, unitOfWork.Races))
                 throw new ArgumentException("Репозиторий должен принадлежать переданной единице работы.", nameof(repository));
         }
 
         /// <summary>Сохраняет совместимость с клиентами, передающими только единицу работы.</summary>
         public RaceLogic(IUnitOfWork unitOfWork)
-            : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Races, unitOfWork)
+            : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Races,
+                unitOfWork, new RaceResultRemover(unitOfWork))
         {
         }
 
@@ -57,7 +64,7 @@ namespace F1DriverSystem.Core
         {
             if (!IsValid(name, country, laps)) return false;
             repository.Add(new Race(GetNextAvailableId(), name.Trim(), country.Trim(), laps));
-            unitOfWork.Save();
+            SaveAndNotify();
             return true;
         }
 
@@ -66,16 +73,25 @@ namespace F1DriverSystem.Core
         {
             if (!IsValid(name, country, laps) || id <= 0) return false;
             bool updated = repository.Update(new Race(id, name.Trim(), country.Trim(), laps));
-            if (updated) unitOfWork.Save();
+            if (updated) SaveAndNotify();
             return updated;
         }
 
         /// <summary>Удаляет этап и сохраняет изменения; возвращает false, если запись не найдена.</summary>
         public bool DeleteRace(int id)
         {
+            if (repository.ReadById(id) == null) return false;
+            // Результаты, очки гонщиков и сам этап меняются одной операцией.
+            resultRemover.RemoveByRace(id);
             bool deleted = repository.Delete(id);
-            if (deleted) unitOfWork.Save();
+            if (deleted) SaveAndNotify();
             return deleted;
+        }
+
+        private void SaveAndNotify()
+        {
+            unitOfWork.Save();
+            RacesChanged?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>Проверяет обязательные строки и положительное количество кругов.</summary>

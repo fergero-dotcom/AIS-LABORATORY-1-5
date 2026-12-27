@@ -16,6 +16,10 @@ namespace F1DriverSystem.Shared
         event EventHandler FilterByTeamRequested;
         event EventHandler ResetFilterRequested;
         event EventHandler CalculateAverageRequested;
+        /// <summary>Пользователь открывает список этапов.</summary>
+        event EventHandler RacesRequested;
+        /// <summary>Пользователь открывает таблицу чемпионата.</summary>
+        event EventHandler StandingsRequested;
 
         /// <summary>Выбранный в таблице гонщик или null.</summary>
         DriverDto SelectedDriver { get; }

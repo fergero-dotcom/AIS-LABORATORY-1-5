@@ -18,10 +18,13 @@ namespace F1DriverSystem.DataAccessLayer
             context = new DBContext(connectionString);
             Drivers = new EntityRepository<Driver>(context);
             Races = new EntityRepository<Race>(context);
+            Results = new EntityRepository<RaceResult>(context);
         }
 
         public IRepository<Driver> Drivers { get; private set; }
         public IRepository<Race> Races { get; private set; }
+        /// <summary>Репозиторий результатов этапов.</summary>
+        public IRepository<RaceResult> Results { get; private set; }
 
         /// <summary>EF сохраняет группу в транзакции; после успеха или ошибки очищает отслеживание.</summary>
         public void Save()

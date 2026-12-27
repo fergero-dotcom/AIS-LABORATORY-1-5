@@ -12,7 +12,12 @@ namespace F1DriverSystem.Tests
     /// <typeparam name="T">Тип доменной сущности.</typeparam>
     internal sealed class MemoryRepository<T> : IRepository<T> where T : class, IDomainObject, new()
     {
-        private readonly Dictionary<int, T> data = new Dictionary<int, T>();
+        private Dictionary<int, T> data = new Dictionary<int, T>();
+        private Dictionary<int, T> saved = new Dictionary<int, T>();
+
+        // Записи в словаре не меняются, а заменяются копиями, поэтому хватает копии словаря.
+        public void Commit() { saved = new Dictionary<int, T>(data); }
+        public void Rollback() { data = new Dictionary<int, T>(saved); }
 
         public void Add(T entity)
         {

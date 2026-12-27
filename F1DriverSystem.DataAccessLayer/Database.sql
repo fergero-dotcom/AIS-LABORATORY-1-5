@@ -52,3 +52,21 @@ BEGIN
         CONSTRAINT CK_Races_Laps CHECK (Laps > 0)
     );
 END;
+
+-- Результаты этапов: одно место и один гонщик на этапе встречаются только один раз.
+IF OBJECT_ID(N'dbo.RaceResults', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.RaceResults
+    (
+        Id int NOT NULL CONSTRAINT PK_RaceResults PRIMARY KEY,
+        RaceId int NOT NULL CONSTRAINT FK_RaceResults_Races REFERENCES dbo.Races (Id),
+        DriverId int NOT NULL CONSTRAINT FK_RaceResults_Drivers REFERENCES dbo.Drivers (Id),
+        Position int NOT NULL,
+        Points int NOT NULL,
+        CONSTRAINT CK_RaceResults_Id CHECK (Id > 0),
+        CONSTRAINT CK_RaceResults_Position CHECK (Position > 0),
+        CONSTRAINT CK_RaceResults_Points CHECK (Points >= 0),
+        CONSTRAINT UQ_RaceResults_Position UNIQUE (RaceId, Position),
+        CONSTRAINT UQ_RaceResults_Driver UNIQUE (RaceId, DriverId)
+    );
+END;

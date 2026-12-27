@@ -13,6 +13,8 @@ namespace F1DriverSystem.ConsoleApp
         private static IKernel ninjectKernel;
         private static ILogic driverLogic;
         private static IRaceLogic raceLogic;
+        private static IRaceResultLogic resultLogic;
+        private static IStandingsLogic standingsLogic;
 
         /// <summary>Создаёт зависимости, запускает меню и освобождает контейнер при выходе.</summary>
         private static int Main(string[] args)
@@ -23,6 +25,8 @@ namespace F1DriverSystem.ConsoleApp
                 ninjectKernel = new StandardKernel(new SimpleConfigModule());
                 driverLogic = ninjectKernel.Get<ILogic>();
                 raceLogic = ninjectKernel.Get<IRaceLogic>();
+                resultLogic = ninjectKernel.Get<IRaceResultLogic>();
+                standingsLogic = ninjectKernel.Get<IStandingsLogic>();
                 while (true)
                 {
                     Console.Clear();
@@ -30,6 +34,8 @@ namespace F1DriverSystem.ConsoleApp
                     Console.WriteLine("Сезон 2026: данные после Гран-при Азербайджана (26.09.2026)");
                     Console.WriteLine("1. Гонщики");
                     Console.WriteLine("2. Этапы Гран-при");
+                    Console.WriteLine("3. Результаты этапа");
+                    Console.WriteLine("4. Таблица чемпионата");
                     Console.WriteLine("0. Выход");
                     Console.Write("Выбор: ");
                     string choice = Console.ReadLine();
@@ -38,6 +44,8 @@ namespace F1DriverSystem.ConsoleApp
                     {
                         case "1": DriversMenu(); break;
                         case "2": RacesMenu(); break;
+                        case "3": ResultsMenu(); break;
+                        case "4": PrintStandings(); Pause(); break;
                         default:
                             Console.WriteLine("Неизвестная команда.");
                             Pause();
@@ -208,6 +216,73 @@ namespace F1DriverSystem.ConsoleApp
                 }
                 Pause();
             }
+        }
+
+        private static void ResultsMenu()
+        {
+            Console.Clear();
+            foreach (Race item in raceLogic.GetAllRaces()) PrintRace(item);
+            Race race = raceLogic.FindById(ReadPositive("ID этапа: "));
+            if (race == null)
+            {
+                Console.WriteLine("Этап не найден.");
+                Pause();
+                return;
+            }
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("РЕЗУЛЬТАТЫ: " + race.Name);
+                foreach (RaceResult result in resultLogic.GetResults(race.Id))
+                    Console.WriteLine("ID: " + result.Id + " | Место: " + result.Position + " | " +
+                        driverLogic.FindById(result.DriverId)?.Name + " | Очки: " + result.Points);
+                Console.WriteLine("1. Добавить\n2. Изменить место\n3. Удалить\n0. Назад");
+                Console.Write("Выбор: ");
+                string choice = Console.ReadLine();
+                if (choice == null || choice == "0") return;
+                switch (choice)
+                {
+                    case "1":
+                        PrintDrivers(driverLogic.GetAllDrivers());
+                        PrintStatus(resultLogic.AddResult(race.Id, ReadPositive("ID гонщика: "), ReadPositive("Место: ")));
+                        break;
+                    case "2":
+                        PrintStatus(resultLogic.ChangePosition(ReadPositive("ID результата: "), ReadPositive("Новое место: ")));
+                        break;
+                    case "3":
+                        PrintStatus(resultLogic.DeleteResult(ReadPositive("ID результата: ")));
+                        break;
+                    default:
+                        Console.WriteLine("Неизвестная команда.");
+                        break;
+                }
+                Pause();
+            }
+        }
+
+        private static void PrintStatus(ResultStatus status)
+        {
+            switch (status)
+            {
+                case ResultStatus.Success: Console.WriteLine("Готово, очки пересчитаны."); break;
+                case ResultStatus.DriverNotFound: Console.WriteLine("Гонщик не найден."); break;
+                case ResultStatus.ResultNotFound: Console.WriteLine("Результат не найден."); break;
+                case ResultStatus.PositionTaken: Console.WriteLine("Это место уже занято."); break;
+                case ResultStatus.DriverAlreadyInRace: Console.WriteLine("У гонщика уже есть результат на этом этапе."); break;
+                default: Console.WriteLine("Операция не выполнена."); break;
+            }
+        }
+
+        private static void PrintStandings()
+        {
+            Console.Clear();
+            Console.WriteLine("ЛИЧНЫЙ ЗАЧЁТ");
+            foreach (DriverStanding row in standingsLogic.GetDriverStandings())
+                Console.WriteLine(row.Place + ". " + row.Name + " (" + row.Team + ") | Очки: " + row.Points +
+                    " | Победы: " + row.Wins + " | Подиумы: " + row.Podiums);
+            Console.WriteLine("\nКОМАНДНЫЙ ЗАЧЁТ");
+            foreach (TeamStanding row in standingsLogic.GetTeamStandings())
+                Console.WriteLine(row.Place + ". " + row.Team + " | Очки: " + row.Points + " | Победы: " + row.Wins);
         }
 
         private static void PrintRace(Race race)
