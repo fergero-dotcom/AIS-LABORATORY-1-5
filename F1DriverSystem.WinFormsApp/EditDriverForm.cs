@@ -3,7 +3,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Окно добавления и изменения гонщика.</summary>
     public partial class EditDriverForm : DialogFormBase, IEditDriverView
     {
         public event EventHandler SaveRequested;

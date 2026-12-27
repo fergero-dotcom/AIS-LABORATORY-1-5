@@ -8,10 +8,6 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Репозиторий Dapper: читает копии данных с учётом своей транзакции.
-    /// Без UoW сохраняет сразу, с UoW — при Save.
-    /// </summary>
     public class DapperRepository<T> : IRepository<T> where T : class, IDomainObject
     {
         private readonly string connectionString;

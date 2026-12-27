@@ -4,9 +4,6 @@ using Ninject.Modules;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>
-    /// Регистрирует представление и презентер в Ninject-контейнере.
-    /// </summary>
     public sealed class PresenterModule : NinjectModule
     {
         private readonly IMainView mainView;

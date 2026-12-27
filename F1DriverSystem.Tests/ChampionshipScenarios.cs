@@ -8,7 +8,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Tests
 {
-    /// <summary>Проверки результатов, таблиц чемпионата, отката и экранов лабораторной 4.</summary>
     internal static class ChampionshipScenarios
     {
         public static void RunUnit(Action<bool, string> check)
@@ -21,7 +20,6 @@ namespace F1DriverSystem.Tests
             DriverCard(check);
         }
 
-        /// <summary>Работает и с памятью, и с настоящей базой; после себя удаляет все записи.</summary>
         public static void Results(ITransactionalUnitOfWork unitOfWork, string label, Action<bool, string> check)
         {
             var drivers = new Logic(unitOfWork);
@@ -65,7 +63,6 @@ namespace F1DriverSystem.Tests
             check(races.DeleteRace(2) && drivers.DeleteDriver(1), label + " Result cleanup");
         }
 
-        /// <summary>Сбой второй записи в базе должен отменить первую. Нужна пустая база.</summary>
         public static void DatabaseAtomicity(Func<ITransactionalUnitOfWork> create, string label, Action<bool, string> check)
         {
             using (var unitOfWork = create())
@@ -83,7 +80,7 @@ namespace F1DriverSystem.Tests
                 try
                 {
                     unitOfWork.Drivers.Update(new Driver(2, "Второй", "B", 35));
-                    unitOfWork.Results.Add(new RaceResult(2, 1, 2, 1, 25)); // Первое место уже занято.
+                    unitOfWork.Results.Add(new RaceResult(2, 1, 2, 1, 25));
                     unitOfWork.Save();
                 }
                 catch (Exception) { failed = true; }
@@ -147,7 +144,6 @@ namespace F1DriverSystem.Tests
             check(teams.Count == 2 && teams[0].Points == 60 && teams[0].Drivers == 2, "Team standings group without case");
         }
 
-        /// <summary>Проходит весь путь пользователя: главное окно, этапы, карточки, результаты, чемпионат.</summary>
         private static void Screens(Action<bool, string> check)
         {
             var unitOfWork = new MemoryUnitOfWork();
@@ -243,7 +239,6 @@ namespace F1DriverSystem.Tests
             }
         }
 
-        /// <summary>Карточка гонщика: проверка ввода, добавление, изменение и закрытие без сохранения.</summary>
         private static void DriverCard(Action<bool, string> check)
         {
             var unitOfWork = new MemoryUnitOfWork();

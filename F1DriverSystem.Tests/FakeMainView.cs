@@ -4,9 +4,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Tests
 {
-    /// <summary>
-    /// Тестовая заглушка IMainView для проверки MainPresenter без WinForms.
-    /// </summary>
     internal sealed class FakeMainView : IMainView
     {
         public event EventHandler LoadDriversRequested;

@@ -5,7 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Presenter списка этапов.</summary>
     public sealed class RacesPresenter : PresenterBase<IRacesView>
     {
         private readonly IRaceLogic logic;

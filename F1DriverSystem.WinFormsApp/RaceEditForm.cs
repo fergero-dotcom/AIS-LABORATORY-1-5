@@ -3,7 +3,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Окно добавления и изменения этапа.</summary>
     public partial class RaceEditForm : DialogFormBase, IRaceEditView
     {
         public event EventHandler SaveRequested;

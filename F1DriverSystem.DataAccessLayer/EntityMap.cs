@@ -7,10 +7,6 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Задаёт таблицу и столбцы сущности с ключом Id.
-    /// Для новой сущности добавьте в эту сборку наследника с конструктором без параметров.
-    /// </summary>
     internal abstract class EntityMap
     {
         private static readonly Lazy<Dictionary<Type, EntityMap>> Maps =
@@ -83,7 +79,6 @@ namespace F1DriverSystem.DataAccessLayer
         public RaceEntityMap() : base(typeof(Race), "Races", "Id", "Name", "Country", "Laps") { }
     }
 
-    /// <summary>Отображение результатов этапов на таблицу RaceResults.</summary>
     internal sealed class RaceResultEntityMap : EntityMap
     {
         public RaceResultEntityMap()

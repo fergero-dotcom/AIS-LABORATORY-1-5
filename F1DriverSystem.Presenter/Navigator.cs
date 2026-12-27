@@ -4,9 +4,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>
-    /// Для каждого экрана создаёт View и его Presenter, а после закрытия окна освобождает их.
-    /// </summary>
     public sealed class Navigator : INavigator
     {
         private readonly IViewFactory views;

@@ -7,7 +7,6 @@ using Ninject;
 
 namespace F1DriverSystem.ConsoleApp
 {
-    /// <summary>Консольное представление каталогов гонщиков и этапов; бизнес-логика создаётся через Ninject.</summary>
     internal class Program
     {
         private static IKernel ninjectKernel;
@@ -16,7 +15,6 @@ namespace F1DriverSystem.ConsoleApp
         private static IRaceResultLogic resultLogic;
         private static IStandingsLogic standingsLogic;
 
-        /// <summary>Создаёт зависимости, запускает меню и освобождает контейнер при выходе.</summary>
         private static int Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;

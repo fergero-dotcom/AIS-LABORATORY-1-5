@@ -5,9 +5,6 @@ using Ninject;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>
-    /// Composition Root для MVP-приложения: собирает зависимости через Ninject и связывает View с Presenter.
-    /// </summary>
     public sealed class PresenterBootstrapper : IDisposable
     {
         private readonly IKernel kernel;

@@ -5,9 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>
-    /// Преобразует доменные сущности Driver в DTO для слоя представления.
-    /// </summary>
     public static class DriverMapper
     {
         public static DriverDto ToDto(Driver driver)

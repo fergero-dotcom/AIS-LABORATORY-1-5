@@ -7,7 +7,6 @@ using Ninject.Modules;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>Регистрирует зависимости бизнес-логики и общую единицу работы.</summary>
     public class SimpleConfigModule : NinjectModule
     {
         public override void Load()
@@ -25,11 +24,9 @@ namespace F1DriverSystem.Core
             Bind<ITransactionalUnitOfWork>()
                 .ToMethod(context => CreateUnitOfWork(provider, connectionString))
                 .InSingletonScope();
-            // Обычный и транзакционный контракты указывают на одну и ту же единицу работы.
             Bind<IUnitOfWork>()
                 .ToMethod(context => context.Kernel.Get<ITransactionalUnitOfWork>())
                 .InSingletonScope();
-            // Контейнер внедряет те же репозитории, которыми владеет единица работы.
             Bind<IRepository<Driver>>()
                 .ToMethod(context => context.Kernel.Get<IUnitOfWork>().Drivers)
                 .InSingletonScope();
@@ -39,7 +36,6 @@ namespace F1DriverSystem.Core
             Bind<IRepository<RaceResult>>()
                 .ToMethod(context => context.Kernel.Get<IUnitOfWork>().Results)
                 .InSingletonScope();
-            // Таблице чемпионата доступно только чтение.
             Bind<IReadOnlyRepository<Driver>>()
                 .ToMethod(context => context.Kernel.Get<IUnitOfWork>().Drivers)
                 .InSingletonScope();
@@ -57,7 +53,6 @@ namespace F1DriverSystem.Core
             Bind<IRaceLogic>().To<RaceLogic>().InSingletonScope();
         }
 
-        /// <summary>Создаёт единицу работы выбранного провайдера.</summary>
         private static ITransactionalUnitOfWork CreateUnitOfWork(string provider, string connectionString)
         {
             if (string.Equals(provider, "Dapper", StringComparison.OrdinalIgnoreCase))

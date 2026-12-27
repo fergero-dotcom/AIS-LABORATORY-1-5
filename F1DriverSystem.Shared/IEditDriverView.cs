@@ -2,7 +2,6 @@ using System;
 
 namespace F1DriverSystem.Shared
 {
-    /// <summary>Представление карточки гонщика. Проверкой ввода занимается Presenter.</summary>
     public interface IEditDriverView : IDialogView
     {
         event EventHandler SaveRequested;

@@ -4,7 +4,6 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>Общий EF-контекст: Save сохраняет группу изменений, Rollback отменяет её.</summary>
     public sealed class EfUnitOfWork : ITransactionalUnitOfWork
     {
         private readonly DBContext context;
@@ -23,10 +22,8 @@ namespace F1DriverSystem.DataAccessLayer
 
         public IRepository<Driver> Drivers { get; private set; }
         public IRepository<Race> Races { get; private set; }
-        /// <summary>Репозиторий результатов этапов.</summary>
         public IRepository<RaceResult> Results { get; private set; }
 
-        /// <summary>EF сохраняет группу в транзакции; после успеха или ошибки очищает отслеживание.</summary>
         public void Save()
         {
             EnsureNotDisposed();

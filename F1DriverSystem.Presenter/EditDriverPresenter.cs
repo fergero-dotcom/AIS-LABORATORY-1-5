@@ -4,13 +4,11 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Presenter карточки гонщика: проверяет ввод, добавляет или изменяет гонщика.</summary>
     public sealed class EditDriverPresenter : PresenterBase<IEditDriverView>
     {
         private readonly ILogic logic;
         private readonly int driverId;
 
-        /// <param name="driver">Изменяемый гонщик или null для нового.</param>
         public EditDriverPresenter(IEditDriverView view, ILogic logic, DriverDto driver) : base(view)
         {
             this.logic = logic ?? throw new ArgumentNullException(nameof(logic));

@@ -4,16 +4,8 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Создаёт репозитории для прежних вызовов и тестов. Приложения используют Ninject.
-    /// </summary>
     public static class RepositoryFactory
     {
-        /// <summary>
-        /// Создаёт репозиторий по RepositoryProvider и F1Database из App.config.
-        /// </summary>
-        /// <typeparam name="T">Тип доменной сущности.</typeparam>
-        /// <returns>Репозиторий указанного в конфигурации провайдера.</returns>
         public static IRepository<T> Create<T>() where T : class, IDomainObject
         {
             string provider = ConfigurationManager.AppSettings["RepositoryProvider"] ?? "EF";
@@ -23,13 +15,6 @@ namespace F1DriverSystem.DataAccessLayer
             return Create<T>(provider, setting.ConnectionString);
         }
 
-        /// <summary>
-        /// Создаёт репозиторий выбранного провайдера со строкой подключения.
-        /// </summary>
-        /// <typeparam name="T">Тип доменной сущности.</typeparam>
-        /// <param name="provider">Провайдер доступа к данным: EF или Dapper.</param>
-        /// <param name="connectionString">Строка подключения к базе данных.</param>
-        /// <returns>Репозиторий указанного провайдера.</returns>
         public static IRepository<T> Create<T>(string provider, string connectionString)
             where T : class, IDomainObject
         {

@@ -5,12 +5,8 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>
-    /// Сортирует участников по очкам, затем по победам; в личном зачёте учитываются ещё и подиумы.
-    /// </summary>
     public class StandingsCalculator : IStandingsCalculator
     {
-        /// <inheritdoc />
         public List<DriverStanding> BuildDrivers(IEnumerable<Driver> drivers, IEnumerable<RaceResult> results)
         {
             if (drivers == null) throw new ArgumentNullException(nameof(drivers));
@@ -30,7 +26,6 @@ namespace F1DriverSystem.Core
             return rows;
         }
 
-        /// <inheritdoc />
         public List<TeamStanding> BuildTeams(IEnumerable<Driver> drivers, IEnumerable<RaceResult> results)
         {
             List<TeamStanding> rows = BuildDrivers(drivers, results)

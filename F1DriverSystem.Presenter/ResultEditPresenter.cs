@@ -6,7 +6,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Presenter карточки результата: добавляет результат или меняет место.</summary>
     public sealed class ResultEditPresenter : PresenterBase<IResultEditView>
     {
         private readonly IRaceResultLogic logic;
@@ -14,7 +13,6 @@ namespace F1DriverSystem.Presenter
         private readonly int raceId;
         private readonly RaceResultDto result;
 
-        /// <param name="result">Изменяемый результат или null для нового.</param>
         public ResultEditPresenter(IResultEditView view, IRaceResultLogic logic, ILogic driverLogic,
             int raceId, RaceResultDto result) : base(view)
         {
@@ -36,7 +34,6 @@ namespace F1DriverSystem.Presenter
                 return;
             }
 
-            // Предлагаем гонщиков без результата и первое свободное место.
             var existing = logic.GetResults(raceId);
             int position = 1;
             while (existing.Any(x => x.Position == position)) position++;

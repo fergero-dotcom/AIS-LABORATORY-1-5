@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace F1DriverSystem.Shared
 {
-    /// <summary>Представление таблиц чемпионата.</summary>
     public interface IStandingsView : IDialogView
     {
         event EventHandler RefreshRequested;

@@ -2,7 +2,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Создаёт окна WinForms для презентеров.</summary>
     internal sealed class WinFormsViewFactory : IViewFactory
     {
         public IEditDriverView CreateEditDriverView() { return new EditDriverForm(); }

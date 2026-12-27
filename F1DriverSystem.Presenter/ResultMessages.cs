@@ -2,7 +2,6 @@ using F1DriverSystem.Core;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Переводит итог операции с результатом в текст для пользователя.</summary>
     internal static class ResultMessages
     {
         public static string For(ResultStatus status)

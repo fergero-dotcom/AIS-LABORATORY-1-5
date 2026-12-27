@@ -10,9 +10,6 @@ using Prism.Commands;
 
 namespace F1DriverSystem.ViewModels
 {
-    /// <summary>
-    /// ViewModel экрана гонщиков: хранит DTO для View и вызывает бизнес-логику.
-    /// </summary>
     public sealed class DriversViewModel : ViewModelBase, IDriversScreen, IDisposable
     {
         private const string NoAverage = "—";
@@ -31,8 +28,6 @@ namespace F1DriverSystem.ViewModels
         private string status;
         private bool listIsActual;
 
-        /// <summary>Создаёт ViewModel и подписывается на изменения модели.</summary>
-        /// <param name="logic">Бизнес-логика гонщиков.</param>
         public DriversViewModel(ILogic logic)
         {
             this.logic = logic ?? throw new ArgumentNullException(nameof(logic));
@@ -50,17 +45,14 @@ namespace F1DriverSystem.ViewModels
             this.logic.DriversChanged += driversChangedHandler;
         }
 
-        /// <inheritdoc />
         public BindingList<EditableDriverDto> Drivers { get; } = new BindingList<EditableDriverDto>();
 
-        /// <inheritdoc />
         public IReadOnlyList<string> Teams { get; } = new[]
         {
             "Mercedes", "Ferrari", "McLaren", "Red Bull Racing", "Racing Bulls",
             "Alpine", "Haas F1 Team", "Audi", "Williams", "Aston Martin", "Cadillac"
         };
 
-        /// <inheritdoc />
         public EditableDriverDto SelectedDriver
         {
             get { return selectedDriver; }
@@ -74,7 +66,6 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        /// <inheritdoc />
         public EditableDriverDto Draft
         {
             get { return draft; }
@@ -88,7 +79,6 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        /// <inheritdoc />
         public string FilterTeam
         {
             get { return filterTeam; }
@@ -100,7 +90,6 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        /// <inheritdoc />
         public string AveragePoints
         {
             get { return averagePoints; }
@@ -111,7 +100,6 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        /// <inheritdoc />
         public string Status
         {
             get { return status; }
@@ -122,38 +110,28 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        /// <inheritdoc />
         public ICommand LoadCommand { get; }
 
-        /// <inheritdoc />
         public ICommand FilterCommand { get; }
 
-        /// <inheritdoc />
         public ICommand AverageCommand { get; }
 
-        /// <inheritdoc />
         public ICommand NewCommand { get; }
 
-        /// <inheritdoc />
         public ICommand EditCommand { get { return editCommand; } }
 
-        /// <inheritdoc />
         public ICommand DeleteCommand { get { return deleteCommand; } }
 
-        /// <inheritdoc />
         public ICommand SaveCommand { get { return saveCommand; } }
 
-        /// <inheritdoc />
         public ICommand CancelCommand { get { return cancelCommand; } }
 
-        /// <summary>Загружает из модели полный список гонщиков.</summary>
         public void Load()
         {
             if (ShowDrivers(logic.GetAllDrivers))
                 Status = "Показаны все гонщики: " + Drivers.Count + ".";
         }
 
-        /// <summary>Отписывается от событий модели.</summary>
         public void Dispose()
         {
             logic.DriversChanged -= driversChangedHandler;

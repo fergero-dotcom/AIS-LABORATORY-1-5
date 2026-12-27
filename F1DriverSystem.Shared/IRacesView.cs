@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace F1DriverSystem.Shared
 {
-    /// <summary>Представление списка этапов.</summary>
     public interface IRacesView : IDialogView, IConfirmation
     {
         event EventHandler AddRequested;

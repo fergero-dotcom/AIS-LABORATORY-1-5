@@ -6,9 +6,6 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Общее SQL-подключение. Транзакция начинается при записи, а не при чтении.
-    /// </summary>
     internal sealed class DapperSession : IDisposable
     {
         private readonly SqlConnection connection;
@@ -38,13 +35,12 @@ namespace F1DriverSystem.DataAccessLayer
                     started = true;
                 }
                 TResult result = work(connection, transaction);
-                // Неуспешная запись без предыдущих изменений не оставляет пустую транзакцию.
                 if (started && result is bool && !(bool)(object)result) Rollback();
                 return result;
             }
             catch
             {
-                try { Rollback(); } catch { /* Сохраняем исходную ошибку; сессия помечена повреждённой. */ }
+                try { Rollback(); } catch { }
                 throw;
             }
         }
@@ -77,7 +73,6 @@ namespace F1DriverSystem.DataAccessLayer
             transaction = null;
             try
             {
-                // При серверном откате или разрыве соединения транзакция уже завершена.
                 if (pending.Connection != null) pending.Rollback();
             }
             catch
@@ -101,9 +96,6 @@ namespace F1DriverSystem.DataAccessLayer
         }
     }
 
-    /// <summary>
-    /// Объединяет репозитории в одной SQL-транзакции. Не поддерживает параллельные вызовы.
-    /// </summary>
     public sealed class DapperUnitOfWork : ITransactionalUnitOfWork
     {
         private readonly DapperSession session;
@@ -121,11 +113,7 @@ namespace F1DriverSystem.DataAccessLayer
 
         public IRepository<Driver> Drivers { get; private set; }
         public IRepository<Race> Races { get; private set; }
-        /// <summary>Репозиторий результатов этапов.</summary>
         public IRepository<RaceResult> Results { get; private set; }
-        /// <summary>
-        /// Показывает, есть ли транзакция, не открывая подключение.
-        /// </summary>
         public bool HasActiveTransaction { get { return session.HasTransaction; } }
         public void Save() { session.Commit(); }
         public void Rollback() { session.Rollback(); }

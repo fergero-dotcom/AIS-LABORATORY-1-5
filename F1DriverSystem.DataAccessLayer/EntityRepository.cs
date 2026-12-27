@@ -6,10 +6,6 @@ using F1DriverSystem.Models;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Репозиторий EF для плоских сущностей. Чтение возвращает копии с учётом своих изменений.
-    /// Без UoW запись сохраняется сразу, с UoW — при Save. Связанные объекты не копируются.
-    /// </summary>
     public class EntityRepository<T> : IRepository<T> where T : class, IDomainObject
     {
         private readonly string connectionString;
@@ -22,9 +18,6 @@ namespace F1DriverSystem.DataAccessLayer
             this.connectionString = connectionString;
         }
 
-        /// <summary>
-        /// Общий контекст и сохранение контролирует вызывающий код.
-        /// </summary>
         public EntityRepository(DBContext context)
         {
             sharedContext = context ?? throw new ArgumentNullException(nameof(context));
@@ -68,9 +61,6 @@ namespace F1DriverSystem.DataAccessLayer
             return context.Set<T>().Find(id);
         }
 
-        /// <summary>
-        /// Добавляет копию сущности. При работе с UoW сохраняет её после Save.
-        /// </summary>
         public void Add(T entity)
         {
             Validate(entity);
@@ -95,9 +85,6 @@ namespace F1DriverSystem.DataAccessLayer
             });
         }
 
-        /// <summary>
-        /// Удаляет запись. Возвращает false, если записи нет или она уже удалена.
-        /// </summary>
         public bool Delete(int id)
         {
             return Run(context =>
@@ -109,9 +96,6 @@ namespace F1DriverSystem.DataAccessLayer
             });
         }
 
-        /// <summary>
-        /// Возвращает копии по ID с учётом добавлений, изменений и удалений.
-        /// </summary>
         public List<T> ReadAll()
         {
             return Run(context =>
@@ -127,9 +111,6 @@ namespace F1DriverSystem.DataAccessLayer
             });
         }
 
-        /// <summary>
-        /// Возвращает копию записи или null, если она не найдена.
-        /// </summary>
         public T ReadById(int id)
         {
             return Run(context =>
@@ -143,9 +124,6 @@ namespace F1DriverSystem.DataAccessLayer
             });
         }
 
-        /// <summary>
-        /// Обновляет запись. Возвращает false, если она не найдена.
-        /// </summary>
         public bool Update(T entity)
         {
             Validate(entity);

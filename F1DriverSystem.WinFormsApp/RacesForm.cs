@@ -4,7 +4,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Окно со списком этапов.</summary>
     public partial class RacesForm : DialogFormBase, IRacesView
     {
         public event EventHandler AddRequested;

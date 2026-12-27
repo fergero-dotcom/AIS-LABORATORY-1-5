@@ -5,7 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Общая часть дополнительных окон: показ, закрытие и сообщения.</summary>
     public class DialogFormBase : Form, IDialogView
     {
         public void ShowDialogView() { ShowDialog(); }
@@ -28,7 +27,6 @@ namespace F1DriverSystem.WinFormsApp
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         }
 
-        /// <summary>Выводит строки в таблицу. Столбцы без заголовка в словаре скрываются.</summary>
         protected static void Fill<T>(DataGridView grid, IReadOnlyList<T> rows, Dictionary<string, string> headers)
         {
             grid.DataSource = rows.ToList();

@@ -7,19 +7,14 @@ using Ninject;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>Управляет каталогом этапов через внедрённый репозиторий и единицу работы.</summary>
     public class RaceLogic : IRaceLogic
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly IRepository<Race> repository;
         private readonly IRaceResultRemover resultRemover;
 
-        /// <summary>Возникает после успешного изменения этапов.</summary>
         public event EventHandler RacesChanged;
 
-        /// <summary>Получает репозиторий этапов и единицу работы, которой он принадлежит.</summary>
-        /// <param name="repository">Репозиторий этапов.</param>
-        /// <param name="unitOfWork">Единица работы, фиксирующая изменения репозитория.</param>
         [Inject]
         public RaceLogic(IRepository<Race> repository, IUnitOfWork unitOfWork,
             IRaceResultRemover resultRemover)
@@ -31,14 +26,12 @@ namespace F1DriverSystem.Core
                 throw new ArgumentException("Репозиторий должен принадлежать переданной единице работы.", nameof(repository));
         }
 
-        /// <summary>Сохраняет совместимость с клиентами, передающими только единицу работы.</summary>
         public RaceLogic(IUnitOfWork unitOfWork)
             : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Races,
                 unitOfWork, new RaceResultRemover(unitOfWork))
         {
         }
 
-        /// <summary>Возвращает первый незанятый положительный идентификатор.</summary>
         private int GetNextAvailableId()
         {
             var used = new HashSet<int>(repository.ReadAll().Select(x => x.Id));
@@ -47,19 +40,16 @@ namespace F1DriverSystem.Core
             return id;
         }
 
-        /// <summary>Возвращает все этапы по возрастанию идентификатора.</summary>
         public List<Race> GetAllRaces()
         {
             return repository.ReadAll().OrderBy(x => x.Id).ToList();
         }
 
-        /// <summary>Возвращает этап по идентификатору или null, если запись не найдена.</summary>
         public Race FindById(int id)
         {
             return repository.ReadById(id);
         }
 
-        /// <summary>Добавляет этап и сохраняет изменения; возвращает false при некорректных данных.</summary>
         public bool AddRace(string name, string country, int laps)
         {
             if (!IsValid(name, country, laps)) return false;
@@ -68,7 +58,6 @@ namespace F1DriverSystem.Core
             return true;
         }
 
-        /// <summary>Обновляет этап; возвращает false при некорректных данных или отсутствии записи.</summary>
         public bool UpdateRace(int id, string name, string country, int laps)
         {
             if (!IsValid(name, country, laps) || id <= 0) return false;
@@ -77,11 +66,9 @@ namespace F1DriverSystem.Core
             return updated;
         }
 
-        /// <summary>Удаляет этап и сохраняет изменения; возвращает false, если запись не найдена.</summary>
         public bool DeleteRace(int id)
         {
             if (repository.ReadById(id) == null) return false;
-            // Результаты, очки гонщиков и сам этап меняются одной операцией.
             resultRemover.RemoveByRace(id);
             bool deleted = repository.Delete(id);
             if (deleted) SaveAndNotify();
@@ -94,7 +81,6 @@ namespace F1DriverSystem.Core
             RacesChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Проверяет обязательные строки и положительное количество кругов.</summary>
         private static bool IsValid(string name, string country, int laps)
         {
             return !string.IsNullOrWhiteSpace(name) &&

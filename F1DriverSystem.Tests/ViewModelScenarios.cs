@@ -9,11 +9,8 @@ using F1DriverSystem.ViewModels;
 
 namespace F1DriverSystem.Tests
 {
-    /// <summary>Проверяет ViewModel гонщиков без окна и базы данных.</summary>
     internal static class ViewModelScenarios
     {
-        /// <summary>Запускает все проверки ViewModel.</summary>
-        /// <param name="check">Функция проверки: условие и название.</param>
         public static void Run(Action<bool, string> check)
         {
             DtoNotifies(check);

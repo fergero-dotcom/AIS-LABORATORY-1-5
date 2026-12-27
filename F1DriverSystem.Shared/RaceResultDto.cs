@@ -1,6 +1,5 @@
 namespace F1DriverSystem.Shared
 {
-    /// <summary>Данные результата этапа для View.</summary>
     public class RaceResultDto
     {
         public int Id { get; set; }

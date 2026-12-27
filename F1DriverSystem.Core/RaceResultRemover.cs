@@ -6,13 +6,11 @@ using Ninject;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>Удаляет связанные результаты в рамках текущей единицы работы.</summary>
     public class RaceResultRemover : IRaceResultRemover
     {
         private readonly IRepository<RaceResult> results;
         private readonly IDriverPointsLedger ledger;
 
-        /// <summary>Получает зависимости через конструктор.</summary>
         [Inject]
         public RaceResultRemover(IRepository<RaceResult> results, IDriverPointsLedger ledger)
         {
@@ -20,14 +18,12 @@ namespace F1DriverSystem.Core
             this.ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
         }
 
-        /// <summary>Создаёт сервис с репозиториями указанной единицы работы.</summary>
         public RaceResultRemover(IUnitOfWork unitOfWork)
             : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Results,
                 new DriverPointsLedger(unitOfWork.Drivers))
         {
         }
 
-        /// <inheritdoc />
         public void RemoveByRace(int raceId)
         {
             foreach (RaceResult result in results.ReadAll().Where(x => x.RaceId == raceId))
@@ -37,7 +33,6 @@ namespace F1DriverSystem.Core
             }
         }
 
-        /// <inheritdoc />
         public void RemoveByDriver(int driverId)
         {
             foreach (RaceResult result in results.ReadAll().Where(x => x.DriverId == driverId))

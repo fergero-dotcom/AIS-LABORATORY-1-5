@@ -5,7 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Presenter таблиц чемпионата.</summary>
     public sealed class StandingsPresenter : PresenterBase<IStandingsView>
     {
         private readonly IStandingsLogic logic;

@@ -7,20 +7,14 @@ using Ninject;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>
-    /// Управляет результатами этапов. Результат и очки гонщика лежат в разных таблицах,
-    /// поэтому сохраняются вместе через единицу работы или не сохраняются вовсе.
-    /// </summary>
     public class RaceResultLogic : IRaceResultLogic
     {
         private readonly ITransactionalUnitOfWork unitOfWork;
         private readonly IPointsSystem pointsSystem;
         private readonly IDriverPointsLedger ledger;
 
-        /// <inheritdoc />
         public event EventHandler ResultsChanged;
 
-        /// <summary>Получает зависимости через конструктор.</summary>
         [Inject]
         public RaceResultLogic(ITransactionalUnitOfWork unitOfWork, IPointsSystem pointsSystem,
             IDriverPointsLedger ledger)
@@ -30,21 +24,18 @@ namespace F1DriverSystem.Core
             this.ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
         }
 
-        /// <summary>Создаёт логику с указанной системой очков.</summary>
         public RaceResultLogic(ITransactionalUnitOfWork unitOfWork, IPointsSystem pointsSystem)
             : this(unitOfWork, pointsSystem, new DriverPointsLedger(
                 (unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Drivers))
         {
         }
 
-        /// <inheritdoc />
         public List<RaceResult> GetResults(int raceId)
         {
             return unitOfWork.Results.ReadAll().Where(x => x.RaceId == raceId)
                 .OrderBy(x => x.Position).ToList();
         }
 
-        /// <inheritdoc />
         public ResultStatus AddResult(int raceId, int driverId, int position)
         {
             if (position < 1) return ResultStatus.InvalidPosition;
@@ -63,7 +54,6 @@ namespace F1DriverSystem.Core
             });
         }
 
-        /// <inheritdoc />
         public ResultStatus ChangePosition(int resultId, int position)
         {
             if (position < 1) return ResultStatus.InvalidPosition;
@@ -83,7 +73,6 @@ namespace F1DriverSystem.Core
             });
         }
 
-        /// <inheritdoc />
         public ResultStatus DeleteResult(int resultId)
         {
             RaceResult result = unitOfWork.Results.ReadById(resultId);
@@ -96,7 +85,6 @@ namespace F1DriverSystem.Core
             });
         }
 
-        /// <summary>Выполняет изменения и сохраняет их вместе; при отказе или ошибке откатывает все.</summary>
         private ResultStatus Execute(Func<ResultStatus> work)
         {
             ResultStatus status;
@@ -108,7 +96,7 @@ namespace F1DriverSystem.Core
             }
             catch
             {
-                try { unitOfWork.Rollback(); } catch { /* Важнее показать исходную ошибку. */ }
+                try { unitOfWork.Rollback(); } catch { }
                 throw;
             }
             if (status == ResultStatus.Success) ResultsChanged?.Invoke(this, EventArgs.Empty);

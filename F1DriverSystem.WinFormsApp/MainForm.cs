@@ -6,10 +6,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>
-    /// Главное представление (View в MVP): отображает DriverDto и генерирует события для Presenter.
-    /// Не имеет прямой связи с Model или бизнес-логикой.
-    /// </summary>
     public partial class MainForm : Form, IMainView
     {
         public event EventHandler LoadDriversRequested;

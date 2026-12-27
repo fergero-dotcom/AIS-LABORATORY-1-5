@@ -1,6 +1,5 @@
 namespace F1DriverSystem.Shared
 {
-    /// <summary>Строка личного зачёта для View.</summary>
     public class DriverStandingDto
     {
         public int Place { get; set; }
@@ -11,7 +10,6 @@ namespace F1DriverSystem.Shared
         public int Podiums { get; set; }
     }
 
-    /// <summary>Строка командного зачёта для View.</summary>
     public class TeamStandingDto
     {
         public int Place { get; set; }

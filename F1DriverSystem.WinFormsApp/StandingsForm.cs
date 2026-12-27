@@ -4,7 +4,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Окно с личным и командным зачётом.</summary>
     public partial class StandingsForm : DialogFormBase, IStandingsView
     {
         public event EventHandler RefreshRequested;
@@ -15,7 +14,6 @@ namespace F1DriverSystem.WinFormsApp
         public StandingsForm()
         {
             InitializeComponent();
-            // Таблица на скрытой вкладке создаёт столбцы только после показа, поэтому заполняем её повторно.
             tabs.SelectedIndexChanged += (sender, e) => FillTables();
         }
 

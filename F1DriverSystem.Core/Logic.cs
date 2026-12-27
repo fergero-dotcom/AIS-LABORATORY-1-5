@@ -6,10 +6,6 @@ using Ninject;
 
 namespace F1DriverSystem.Core
 {
-    /// <summary>
-    /// Управляет гонщиками через внедрённый репозиторий и единицу работы.
-    /// Расчёты и фильтрацию делегирует сервису аналитики.
-    /// </summary>
     public class Logic : ILogic
     {
         private readonly IUnitOfWork unitOfWork;
@@ -17,14 +13,8 @@ namespace F1DriverSystem.Core
         private readonly IDriverAnalyticsService analytics;
         private readonly IRaceResultRemover resultRemover;
 
-        /// <summary>Возникает после успешного изменения данных о гонщиках.</summary>
         public event EventHandler DriversChanged;
 
-        /// <summary>Получает зависимости через конструктор; репозиторий принадлежит указанной единице работы.</summary>
-        /// <param name="repository">Репозиторий гонщиков.</param>
-        /// <param name="unitOfWork">Единица работы, фиксирующая изменения репозитория.</param>
-        /// <param name="analytics">Сервис аналитических расчётов.</param>
-        /// <param name="resultRemover">Удаляет результаты гонщика вместе с ним.</param>
         [Inject]
         public Logic(IRepository<Driver> repository, IUnitOfWork unitOfWork,
             IDriverAnalyticsService analytics, IRaceResultRemover resultRemover)
@@ -37,19 +27,16 @@ namespace F1DriverSystem.Core
                 throw new ArgumentException("Репозиторий должен принадлежать переданной единице работы.", nameof(repository));
         }
 
-        /// <summary>Сохраняет совместимость с клиентами, передающими единицу работы и аналитику.</summary>
         public Logic(IUnitOfWork unitOfWork, IDriverAnalyticsService analytics)
             : this((unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork))).Drivers,
                 unitOfWork, analytics, new RaceResultRemover(unitOfWork))
         {
         }
 
-        /// <summary>Создаёт бизнес-логику со стандартным сервисом аналитики.</summary>
         public Logic(IUnitOfWork unitOfWork) : this(unitOfWork, new DriverAnalyticsService())
         {
         }
 
-        /// <summary>Возвращает первый незанятый положительный идентификатор.</summary>
         private int GetNextAvailableId()
         {
             var used = new HashSet<int>(repository.ReadAll().Select(x => x.Id));
@@ -58,7 +45,6 @@ namespace F1DriverSystem.Core
             return id;
         }
 
-        /// <summary>Проверяет обязательные строки и неотрицательное количество очков.</summary>
         private bool IsValid(string name, string team, int points)
         {
             return !string.IsNullOrWhiteSpace(name) &&
@@ -70,7 +56,6 @@ namespace F1DriverSystem.Core
             DriversChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Добавляет гонщика и сохраняет изменения; возвращает false при некорректных данных.</summary>
         public bool AddDriver(string name, string team, int points)
         {
             if (!IsValid(name, team, points)) return false;
@@ -80,19 +65,16 @@ namespace F1DriverSystem.Core
             return true;
         }
 
-        /// <summary>Возвращает всех гонщиков по возрастанию идентификатора.</summary>
         public List<Driver> GetAllDrivers()
         {
             return repository.ReadAll().OrderBy(x => x.Id).ToList();
         }
 
-        /// <summary>Возвращает гонщика по идентификатору или null, если запись не найдена.</summary>
         public Driver FindById(int id)
         {
             return repository.ReadById(id);
         }
 
-        /// <summary>Удаляет гонщика вместе с его результатами одной операцией; возвращает false, если запись не найдена.</summary>
         public bool DeleteDriver(int id)
         {
             if (repository.ReadById(id) == null) return false;
@@ -106,7 +88,6 @@ namespace F1DriverSystem.Core
             return deleted;
         }
 
-        /// <summary>Обновляет гонщика; возвращает false при некорректных данных или отсутствии записи.</summary>
         public bool UpdateDriver(int id, string name, string team, int points)
         {
             if (!IsValid(name, team, points) || id <= 0) return false;
@@ -119,13 +100,11 @@ namespace F1DriverSystem.Core
             return updated;
         }
 
-        /// <summary>Возвращает гонщиков указанной команды с помощью сервиса аналитики.</summary>
         public List<Driver> GetDriversByTeam(string team)
         {
             return analytics.FilterByTeam(repository.ReadAll(), team);
         }
 
-        /// <summary>Возвращает среднее количество очков; для пустого списка возвращает 0.</summary>
         public double CalculateAveragePoints()
         {
             return analytics.CalculateAveragePoints(repository.ReadAll());

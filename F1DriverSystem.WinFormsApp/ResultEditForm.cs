@@ -5,7 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>Окно добавления результата и изменения места.</summary>
     public partial class ResultEditForm : DialogFormBase, IResultEditView
     {
         public event EventHandler SaveRequested;

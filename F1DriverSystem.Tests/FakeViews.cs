@@ -4,7 +4,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Tests
 {
-    /// <summary>Окно для тестов: вместо показа выполняет заданный сценарий пользователя.</summary>
     internal abstract class FakeDialog : IDialogView
     {
         public Action Script { get; set; }
@@ -96,7 +95,6 @@ namespace F1DriverSystem.Tests
         public void RaiseRefresh() { RefreshRequested?.Invoke(this, EventArgs.Empty); }
     }
 
-    /// <summary>Выдаёт презентерам тестовые окна и подключает к ним сценарии.</summary>
     internal sealed class FakeViewFactory : IViewFactory
     {
         public Action<FakeEditDriverView> OnDriverEdit { get; set; }

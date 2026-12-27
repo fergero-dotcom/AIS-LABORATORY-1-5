@@ -6,14 +6,10 @@ using F1DriverSystem.WpfView;
 
 namespace F1DriverSystem.WpfLauncher
 {
-    /// <summary>
-    /// Точка входа WPF: сначала создаётся ViewModel, затем окно для неё.
-    /// </summary>
     public partial class App : Application
     {
         private ViewModelManager viewModels;
 
-        /// <inheritdoc />
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
@@ -33,7 +29,6 @@ namespace F1DriverSystem.WpfLauncher
             }
         }
 
-        /// <inheritdoc />
         protected override void OnExit(ExitEventArgs e)
         {
             viewModels?.Dispose();

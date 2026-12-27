@@ -53,7 +53,6 @@ BEGIN
     );
 END;
 
--- Результаты этапов: одно место и один гонщик на этапе встречаются только один раз.
 IF OBJECT_ID(N'dbo.RaceResults', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.RaceResults

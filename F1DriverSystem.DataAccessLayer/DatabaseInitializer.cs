@@ -6,19 +6,11 @@ using System.IO;
 
 namespace F1DriverSystem.DataAccessLayer
 {
-    /// <summary>
-    /// Создаёт базу и таблицы при первом обращении.
-    /// </summary>
     public static class DatabaseInitializer
     {
         private static readonly object Sync = new object();
         private static readonly HashSet<string> Initialized = new HashSet<string>();
 
-        /// <summary>
-        /// Создаёт базу и таблицы, если их нет. Защищает от одновременных вызовов;
-        /// повторный вызов с той же строкой подключения пропускается.
-        /// </summary>
-        /// <param name="connectionString">Строка подключения к базе данных.</param>
         public static void EnsureCreated(string connectionString)
         {
             lock (Sync)
@@ -61,10 +53,6 @@ namespace F1DriverSystem.DataAccessLayer
             }
         }
 
-        /// <summary>
-        /// Создаёт базу данных на сервере, если она отсутствует.
-        /// </summary>
-        /// <param name="builder">Построитель строки подключения с именем базы данных.</param>
         private static void CreateDatabase(SqlConnectionStringBuilder builder)
         {
             string databaseName = builder.InitialCatalog;

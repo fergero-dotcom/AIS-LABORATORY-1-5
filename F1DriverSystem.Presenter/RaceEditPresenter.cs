@@ -4,13 +4,11 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>Presenter карточки этапа: проверяет ввод, добавляет или изменяет этап.</summary>
     public sealed class RaceEditPresenter : PresenterBase<IRaceEditView>
     {
         private readonly IRaceLogic logic;
         private readonly int raceId;
 
-        /// <param name="race">Изменяемый этап или null для нового.</param>
         public RaceEditPresenter(IRaceEditView view, IRaceLogic logic, RaceDto race) : base(view)
         {
             this.logic = logic ?? throw new ArgumentNullException(nameof(logic));

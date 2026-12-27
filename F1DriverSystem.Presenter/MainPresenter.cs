@@ -5,9 +5,6 @@ using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.Presenter
 {
-    /// <summary>
-    /// Презентер главного экрана: связывает IMainView и ILogic через события и DTO.
-    /// </summary>
     public sealed class MainPresenter : IDisposable
     {
         private static readonly IReadOnlyList<string> DefaultTeams = new[]
@@ -43,7 +40,6 @@ namespace F1DriverSystem.Presenter
             this.view.StandingsRequested += OnStandingsRequested;
 
             this.logic.DriversChanged += OnModelDriversChanged;
-            // Результаты и удаление этапа меняют очки гонщиков.
             this.raceLogic.RacesChanged += OnModelDriversChanged;
             this.resultLogic.ResultsChanged += OnModelDriversChanged;
 
