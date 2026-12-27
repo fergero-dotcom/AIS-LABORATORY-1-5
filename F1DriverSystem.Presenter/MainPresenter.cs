@@ -68,11 +68,7 @@ namespace F1DriverSystem.Presenter
 
         private void OnAddDriverRequested(object sender, EventArgs e)
         {
-            DriverDto input;
-            if (!view.RequestDriverInput(null, out input) || input == null) return;
-
-            if (!logic.AddDriver(input.Name, input.Team, input.Points))
-                view.ShowError("Не удалось добавить гонщика. Проверьте корректность данных.");
+            navigator.OpenDriverEditor(null);
         }
 
         private void OnEditDriverRequested(object sender, EventArgs e)
@@ -84,11 +80,7 @@ namespace F1DriverSystem.Presenter
                 return;
             }
 
-            DriverDto input;
-            if (!view.RequestDriverInput(selected, out input) || input == null) return;
-
-            if (!logic.UpdateDriver(selected.Id, input.Name, input.Team, input.Points))
-                view.ShowError("Не удалось обновить данные гонщика.");
+            navigator.OpenDriverEditor(selected);
         }
 
         private void OnDeleteDriverRequested(object sender, EventArgs e)

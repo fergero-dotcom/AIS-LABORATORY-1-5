@@ -22,6 +22,15 @@ namespace F1DriverSystem.Tests
         public void Dispose() { Disposed = true; }
     }
 
+    internal sealed class FakeEditDriverView : FakeDialog, IEditDriverView
+    {
+        public event EventHandler SaveRequested;
+        public string DriverName { get; set; }
+        public string TeamName { get; set; }
+        public string PointsText { get; set; }
+        public void RaiseSave() { SaveRequested?.Invoke(this, EventArgs.Empty); }
+    }
+
     internal sealed class FakeRacesView : FakeDialog, IRacesView
     {
         public event EventHandler AddRequested;
@@ -90,12 +99,14 @@ namespace F1DriverSystem.Tests
     /// <summary>Выдаёт презентерам тестовые окна и подключает к ним сценарии.</summary>
     internal sealed class FakeViewFactory : IViewFactory
     {
+        public Action<FakeEditDriverView> OnDriverEdit { get; set; }
         public Action<FakeRacesView> OnRaces { get; set; }
         public Action<FakeRaceEditView> OnRaceEdit { get; set; }
         public Action<FakeResultsView> OnResults { get; set; }
         public Action<FakeResultEditView> OnResultEdit { get; set; }
         public Action<FakeStandingsView> OnStandings { get; set; }
 
+        public IEditDriverView CreateEditDriverView() { return With(new FakeEditDriverView(), OnDriverEdit); }
         public IRacesView CreateRacesView() { return With(new FakeRacesView(), OnRaces); }
         public IRaceEditView CreateRaceEditView() { return With(new FakeRaceEditView(), OnRaceEdit); }
         public IResultsView CreateResultsView() { return With(new FakeResultsView(), OnResults); }

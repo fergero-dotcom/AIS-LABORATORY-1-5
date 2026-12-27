@@ -1,53 +1,24 @@
 using System;
-using System.Windows.Forms;
 using F1DriverSystem.Shared;
 
 namespace F1DriverSystem.WinFormsApp
 {
-    /// <summary>
-    /// Диалоговая форма добавления и редактирования гонщика (работает с DriverDto).
-    /// </summary>
-    public partial class EditDriverForm : Form
+    /// <summary>Окно добавления и изменения гонщика.</summary>
+    public partial class EditDriverForm : DialogFormBase, IEditDriverView
     {
-        private readonly int driverId;
+        public event EventHandler SaveRequested;
 
-        /// <summary>Результат ввода пользователя в виде DTO.</summary>
-        public DriverDto DriverResult { get; private set; }
-
-        /// <summary>Создаёт форму; при редактировании заполняет поля данными из DTO.</summary>
-        public EditDriverForm(DriverDto driver)
+        public EditDriverForm()
         {
             InitializeComponent();
             cmbTeamUnused.Visible = false;
             label3.Visible = false;
-            if (driver != null)
-            {
-                driverId = driver.Id;
-                txtName.Text = driver.Name;
-                txtTeam.Text = driver.Team;
-                txtPoints.Text = driver.Points.ToString();
-            }
         }
 
-        private void btnSave_Click(object sender, EventArgs e)
-        {
-            int points;
-            if (string.IsNullOrWhiteSpace(txtName.Text))
-            { MessageBox.Show("Введите имя гонщика."); return; }
-            if (string.IsNullOrWhiteSpace(txtTeam.Text))
-            { MessageBox.Show("Введите команду."); return; }
-            if (!int.TryParse(txtPoints.Text, out points) || points < 0)
-            { MessageBox.Show("Очки должны быть целым неотрицательным числом."); return; }
+        public string DriverName { get { return txtName.Text; } set { txtName.Text = value; } }
+        public string TeamName { get { return txtTeam.Text; } set { txtTeam.Text = value; } }
+        public string PointsText { get { return txtPoints.Text; } set { txtPoints.Text = value; } }
 
-            DriverResult = new DriverDto(driverId, txtName.Text.Trim(), txtTeam.Text.Trim(), points);
-            DialogResult = DialogResult.OK;
-            Close();
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            DialogResult = DialogResult.Cancel;
-            Close();
-        }
+        private void btnSave_Click(object sender, EventArgs e) { SaveRequested?.Invoke(this, EventArgs.Empty); }
     }
 }

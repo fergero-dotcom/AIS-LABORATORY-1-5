@@ -76,20 +76,6 @@ namespace F1DriverSystem.WinFormsApp
             MessageBox.Show(message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        public bool RequestDriverInput(DriverDto initial, out DriverDto result)
-        {
-            using (EditDriverForm form = new EditDriverForm(initial))
-            {
-                if (form.ShowDialog(this) == DialogResult.OK)
-                {
-                    result = form.DriverResult;
-                    return true;
-                }
-            }
-            result = null;
-            return false;
-        }
-
         private void btnAdd_Click(object sender, EventArgs e)
         {
             AddDriverRequested?.Invoke(this, EventArgs.Empty);

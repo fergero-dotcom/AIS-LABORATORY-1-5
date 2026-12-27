@@ -80,7 +80,6 @@ namespace F1DriverSystem.WinFormsApp
             this.btnCancel.TabIndex = 5;
             this.btnCancel.Text = "ОТМЕНА";
             this.btnCancel.UseVisualStyleBackColor = true;
-            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // label1
             // 

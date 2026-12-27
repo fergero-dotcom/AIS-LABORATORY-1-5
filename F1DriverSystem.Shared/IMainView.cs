@@ -35,10 +35,5 @@ namespace F1DriverSystem.Shared
 
         /// <summary>Заполняет список команд в фильтре.</summary>
         void SetTeams(IReadOnlyList<string> teams);
-
-        /// <summary>
-        /// Запрашивает у пользователя данные гонщика (добавление при initial == null или редактирование).
-        /// </summary>
-        bool RequestDriverInput(DriverDto initial, out DriverDto result);
     }
 }

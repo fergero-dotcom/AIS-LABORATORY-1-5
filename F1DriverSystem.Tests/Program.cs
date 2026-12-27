@@ -198,7 +198,18 @@ namespace F1DriverSystem.Tests
 
             var raceLogic = new RaceLogic(unitOfWork);
             var resultLogic = new RaceResultLogic(unitOfWork, new StandardPointsSystem());
-            var navigator = new Navigator(new FakeViewFactory(), logic, raceLogic, resultLogic,
+            DriverDto input = null;
+            var views = new FakeViewFactory
+            {
+                OnDriverEdit = card =>
+                {
+                    card.DriverName = input.Name;
+                    card.TeamName = input.Team;
+                    card.PointsText = input.Points.ToString();
+                    card.RaiseSave();
+                }
+            };
+            var navigator = new Navigator(views, logic, raceLogic, resultLogic,
                 new StandingsLogic(unitOfWork.Drivers, unitOfWork.Results, new StandingsCalculator()));
 
             using (var presenter = new MainPresenter(view, logic, raceLogic, resultLogic, navigator))
@@ -206,17 +217,17 @@ namespace F1DriverSystem.Tests
                 Check(view.Teams != null && view.Teams.Count > 0, "MVP Presenter sets teams");
                 Check(view.ShownDrivers != null && view.ShownDrivers.Count == 0, "MVP Presenter initial empty load");
 
-                view.NextInput = new DriverDto(0, "Шарль Леклер", "Ferrari", 100);
+                input = new DriverDto(0, "Шарль Леклер", "Ferrari", 100);
                 view.RaiseAdd();
                 Check(view.ShownDrivers.Count == 1 && view.ShownDrivers[0].Name == "Шарль Леклер",
                     "MVP AddDriver updates View via Model DriversChanged event");
 
-                view.NextInput = new DriverDto(0, "Джордж Расселл", "Mercedes", 200);
+                input = new DriverDto(0, "Джордж Расселл", "Mercedes", 200);
                 view.RaiseAdd();
                 Check(view.ShownDrivers.Count == 2, "MVP second AddDriver updates View");
 
                 view.SelectedDriver = view.ShownDrivers[0];
-                view.NextInput = new DriverDto(view.SelectedDriver.Id, "Шарль Леклер", "Ferrari", 150);
+                input = new DriverDto(view.SelectedDriver.Id, "Шарль Леклер", "Ferrari", 150);
                 view.RaiseEdit();
                 Check(view.ShownDrivers[0].Points == 150, "MVP EditDriver updates View");
 

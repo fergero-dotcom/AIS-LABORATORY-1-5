@@ -25,6 +25,11 @@ namespace F1DriverSystem.Presenter
             this.standingsLogic = standingsLogic ?? throw new ArgumentNullException(nameof(standingsLogic));
         }
 
+        public void OpenDriverEditor(DriverDto driver)
+        {
+            Show(views.CreateEditDriverView(), view => new EditDriverPresenter(view, driverLogic, driver));
+        }
+
         public void OpenRaces()
         {
             Show(views.CreateRacesView(), view => new RacesPresenter(view, raceLogic, this));

@@ -5,6 +5,8 @@ namespace F1DriverSystem.Presenter
     /// <summary>Открывает экраны приложения вместе с их презентерами.</summary>
     public interface INavigator
     {
+        /// <summary>Открывает карточку гонщика; null означает нового гонщика.</summary>
+        void OpenDriverEditor(DriverDto driver);
         void OpenRaces();
         /// <summary>Открывает карточку этапа; null означает новый этап.</summary>
         void OpenRaceEditor(RaceDto race);

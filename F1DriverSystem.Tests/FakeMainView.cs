@@ -21,8 +21,6 @@ namespace F1DriverSystem.Tests
 
         public DriverDto SelectedDriver { get; set; }
         public string FilterTeam { get; set; }
-        public DriverDto NextInput { get; set; }
-        public bool AcceptInput { get; set; } = true;
 
         public IReadOnlyList<DriverDto> ShownDrivers { get; private set; }
         public IReadOnlyList<string> Teams { get; private set; }
@@ -55,17 +53,6 @@ namespace F1DriverSystem.Tests
         public void ShowError(string message)
         {
             LastError = message;
-        }
-
-        public bool RequestDriverInput(DriverDto initial, out DriverDto result)
-        {
-            if (AcceptInput)
-            {
-                result = NextInput;
-                return true;
-            }
-            result = null;
-            return false;
         }
 
         public void RaiseLoad() { LoadDriversRequested?.Invoke(this, EventArgs.Empty); }

@@ -18,6 +18,7 @@ namespace F1DriverSystem.Tests
             Atomicity(check);
             Standings(check);
             Screens(check);
+            DriverCard(check);
         }
 
         /// <summary>Работает и с памятью, и с настоящей базой; после себя удаляет все записи.</summary>
@@ -239,6 +240,71 @@ namespace F1DriverSystem.Tests
                         "MVP Race Delete takes points back on Main screen");
                 };
                 main.RaiseRaces();
+            }
+        }
+
+        /// <summary>Карточка гонщика: проверка ввода, добавление, изменение и закрытие без сохранения.</summary>
+        private static void DriverCard(Action<bool, string> check)
+        {
+            var unitOfWork = new MemoryUnitOfWork();
+            var drivers = new Logic(unitOfWork);
+            var races = new RaceLogic(unitOfWork);
+            var results = new RaceResultLogic(unitOfWork, new StandardPointsSystem());
+            var views = new FakeViewFactory();
+            var main = new FakeMainView();
+            var navigator = new Navigator(views, drivers, races, results,
+                new StandingsLogic(unitOfWork.Drivers, unitOfWork.Results, new StandingsCalculator()));
+
+            using (new MainPresenter(main, drivers, races, results, navigator))
+            {
+                FakeEditDriverView card = null;
+                views.OnDriverEdit = view =>
+                {
+                    card = view;
+                    view.RaiseSave();
+                    check(view.LastError == "Введите имя гонщика.", "MVP Driver card needs name");
+                    view.DriverName = "Первый";
+                    view.RaiseSave();
+                    check(view.LastError == "Введите команду.", "MVP Driver card needs team");
+                    view.TeamName = "A";
+                    foreach (string points in new[] { "abc", "-1" })
+                    {
+                        view.LastError = null;
+                        view.PointsText = points;
+                        view.RaiseSave();
+                        check(view.LastError != null && !view.Closed && drivers.GetAllDrivers().Count == 0,
+                            "MVP Driver card rejects points " + points);
+                    }
+                    view.PointsText = "10";
+                    view.RaiseSave();
+                    check(view.Closed && main.ShownDrivers.Count == 1, "MVP Driver card adds driver");
+                };
+                main.RaiseAdd();
+                check(card.Disposed, "MVP Driver card is disposed");
+
+                main.SelectedDriver = main.ShownDrivers[0];
+                views.OnDriverEdit = view =>
+                {
+                    check(view.DriverName == "Первый" && view.TeamName == "A" && view.PointsText == "10",
+                        "MVP Driver card is filled on edit");
+                    view.PointsText = "99";
+                };
+                main.RaiseEdit();
+                check(drivers.FindById(1).Points == 10, "MVP Driver card closed without Save changes nothing");
+
+                views.OnDriverEdit = view =>
+                {
+                    drivers.DeleteDriver(1);
+                    view.RaiseSave();
+                    check(view.LastError != null && !view.Closed, "MVP Driver card reports missing driver");
+                };
+                main.RaiseEdit();
+
+                card = null;
+                views.OnDriverEdit = view => card = view;
+                main.SelectedDriver = null;
+                main.RaiseEdit();
+                check(main.LastMessage != null && card == null, "MVP Driver Edit needs selection");
             }
         }
 

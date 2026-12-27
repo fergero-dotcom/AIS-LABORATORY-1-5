@@ -5,6 +5,7 @@ namespace F1DriverSystem.Shared
     /// </summary>
     public interface IViewFactory
     {
+        IEditDriverView CreateEditDriverView();
         IRacesView CreateRacesView();
         IRaceEditView CreateRaceEditView();
         IResultsView CreateResultsView();
