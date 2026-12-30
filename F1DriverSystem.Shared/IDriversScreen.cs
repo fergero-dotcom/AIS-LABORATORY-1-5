@@ -10,8 +10,6 @@ namespace F1DriverSystem.Shared
 
         EditableDriverDto SelectedDriver { get; set; }
 
-        EditableDriverDto Draft { get; }
-
         IReadOnlyList<string> Teams { get; }
 
         string FilterTeam { get; set; }
@@ -31,9 +29,5 @@ namespace F1DriverSystem.Shared
         ICommand EditCommand { get; }
 
         ICommand DeleteCommand { get; }
-
-        ICommand SaveCommand { get; }
-
-        ICommand CancelCommand { get; }
     }
 }

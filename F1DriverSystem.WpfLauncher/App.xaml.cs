@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-using F1DriverSystem.Shared;
 using F1DriverSystem.ViewModels;
 using F1DriverSystem.WpfView;
 
@@ -9,6 +8,7 @@ namespace F1DriverSystem.WpfLauncher
     public partial class App : Application
     {
         private ViewModelManager viewModels;
+        private ViewManager views;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -16,10 +16,8 @@ namespace F1DriverSystem.WpfLauncher
             try
             {
                 viewModels = new ViewModelManager();
-                IDriversScreen screen = viewModels.GetDriversScreen();
-
-                MainWindow = new ViewManager().CreateView(screen);
-                MainWindow.Show();
+                views = new ViewManager(viewModels);
+                viewModels.Start();
             }
             catch (Exception ex)
             {

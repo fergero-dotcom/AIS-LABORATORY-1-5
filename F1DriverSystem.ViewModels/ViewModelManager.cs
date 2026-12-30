@@ -5,30 +5,60 @@ using Ninject;
 
 namespace F1DriverSystem.ViewModels
 {
-    public sealed class ViewModelManager : IDisposable
+    public sealed class ViewModelManager : IViewModelManager, IDisposable
     {
         private readonly IKernel kernel;
+        private readonly ILogic logic;
         private DriversViewModel drivers;
 
         public ViewModelManager()
         {
             kernel = new StandardKernel(new SimpleConfigModule());
+            logic = kernel.Get<ILogic>();
         }
 
-        public IDriversScreen GetDriversScreen()
+        public ViewModelManager(ILogic logic)
         {
-            if (drivers == null)
-            {
-                drivers = new DriversViewModel(kernel.Get<ILogic>());
-                drivers.Load();
-            }
-            return drivers;
+            this.logic = logic ?? throw new ArgumentNullException(nameof(logic));
+        }
+
+        public event Action<IDriversScreen> DriversOpened;
+
+        public event Action<IDriverEditScreen> EditorOpened;
+
+        public event Action<IDriverEditScreen> EditorClosed;
+
+        public void Start()
+        {
+            if (drivers != null) return;
+
+            drivers = new DriversViewModel(logic);
+            drivers.EditorRequested += OpenEditor;
+            drivers.Load();
+            DriversOpened?.Invoke(drivers);
         }
 
         public void Dispose()
         {
-            drivers?.Dispose();
-            kernel.Dispose();
+            if (drivers != null)
+            {
+                drivers.EditorRequested -= OpenEditor;
+                drivers.Dispose();
+            }
+            kernel?.Dispose();
+        }
+
+        private void OpenEditor(EditableDriverDto driver)
+        {
+            var editor = new DriverEditViewModel(logic, driver);
+            editor.Closed += CloseEditor;
+            EditorOpened?.Invoke(editor);
+        }
+
+        private void CloseEditor(DriverEditViewModel editor)
+        {
+            editor.Closed -= CloseEditor;
+            EditorClosed?.Invoke(editor);
         }
     }
 }

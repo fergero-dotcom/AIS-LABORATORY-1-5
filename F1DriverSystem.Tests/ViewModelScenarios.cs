@@ -16,69 +16,89 @@ namespace F1DriverSystem.Tests
             DtoNotifies(check);
 
             var logic = new Logic(new MemoryUnitOfWork());
-            var viewModel = new DriversViewModel(logic);
-            var changed = new List<string>();
-            viewModel.PropertyChanged += (sender, e) => changed.Add(e.PropertyName);
+            var manager = new ViewModelManager(logic);
+            IDriversScreen list = null;
+            IDriverEditScreen editor = null;
+            int listOpened = 0;
+            int editorOpened = 0;
+            int editorClosed = 0;
+            manager.DriversOpened += screen => { list = screen; listOpened++; };
+            manager.EditorOpened += screen => { editor = screen; editorOpened++; };
+            manager.EditorClosed += screen =>
+            {
+                if (screen == editor) editorClosed++;
+                editor = null;
+            };
+
+            manager.Start();
+            manager.Start();
+            check(list != null && listOpened == 1, "MVVM manager opens list once");
+            check(list.Drivers.Count == 0, "MVVM initial empty load");
+            check(!list.EditCommand.CanExecute(null) && !list.DeleteCommand.CanExecute(null),
+                "MVVM Edit and Delete disabled without selection");
+
             int resets = 0;
-            viewModel.Drivers.ListChanged += (sender, e) =>
+            list.Drivers.ListChanged += (sender, e) =>
             {
                 if (e.ListChangedType == ListChangedType.Reset) resets++;
             };
 
-            viewModel.Load();
-            check(viewModel.Drivers.Count == 0, "MVVM initial empty load");
-            check(!viewModel.EditCommand.CanExecute(null) && !viewModel.DeleteCommand.CanExecute(null),
-                "MVVM Edit and Delete disabled without selection");
-            check(!viewModel.SaveCommand.CanExecute(null), "MVVM Save disabled without draft");
-
-            Add(viewModel, "Шарль Леклер", "Ferrari", "100");
-            check(viewModel.Drivers.Count == 1 && viewModel.Drivers[0].Name == "Шарль Леклер",
+            list.NewCommand.Execute(null);
+            check(editorOpened == 1 && editor != null && editor.Driver.Id == 0,
+                "MVVM manager opens editor for new driver");
+            Fill(editor, "Шарль Леклер", "Ferrari", "100");
+            editor.SaveCommand.Execute(null);
+            check(editorClosed == 1 && editor == null, "MVVM Save closes editor");
+            check(list.Drivers.Count == 1 && list.Drivers[0].Name == "Шарль Леклер",
                 "MVVM Add updates list");
-            check(viewModel.Draft == null && changed.Contains("Draft"), "MVVM Save closes draft");
             check(resets > 0, "MVVM BindingList notifies View");
-            Add(viewModel, "Джордж Расселл", "Mercedes", "200");
 
-            viewModel.NewCommand.Execute(null);
-            viewModel.Draft.Name = "Ошибка";
-            viewModel.Draft.Team = "Audi";
+            list.NewCommand.Execute(null);
+            Fill(editor, "Джордж Расселл", "Mercedes", "200");
+            editor.SaveCommand.Execute(null);
+
+            list.NewCommand.Execute(null);
+            Fill(editor, "Ошибка", "Audi", "0");
             foreach (string wrong in new[] { "", "abc", "-1", "1.5" })
             {
-                viewModel.Draft.PointsText = wrong;
-                viewModel.SaveCommand.Execute(null);
-                check(viewModel.Draft != null && logic.GetAllDrivers().Count == 2,
+                editor.Driver.PointsText = wrong;
+                editor.SaveCommand.Execute(null);
+                check(editor != null && !string.IsNullOrEmpty(editor.Status) && logic.GetAllDrivers().Count == 2,
                     "MVVM rejects points '" + wrong + "'");
             }
-            viewModel.CancelCommand.Execute(null);
-            check(viewModel.Draft == null, "MVVM Cancel closes draft");
+            editor.CancelCommand.Execute(null);
+            check(editor == null && editorClosed == 3 && logic.GetAllDrivers().Count == 2,
+                "MVVM Cancel closes editor without saving");
 
-            viewModel.SelectedDriver = viewModel.Drivers[0];
-            check(viewModel.EditCommand.CanExecute(null), "MVVM Edit enabled with selection");
-            viewModel.EditCommand.Execute(null);
-            viewModel.Draft.PointsText = "150";
-            check(viewModel.Drivers[0].PointsText == "100" && logic.FindById(1).Points == 100,
-                "MVVM draft does not change list or model before Save");
-            viewModel.SaveCommand.Execute(null);
-            check(viewModel.Drivers[0].PointsText == "150" && logic.FindById(1).Points == 150,
+            list.SelectedDriver = list.Drivers[0];
+            check(list.EditCommand.CanExecute(null), "MVVM Edit enabled with selection");
+            list.EditCommand.Execute(null);
+            check(editor.Driver.Id == 1 && editor.Driver != list.Drivers[0], "MVVM editor gets its own DTO");
+            editor.Driver.PointsText = "150";
+            check(list.Drivers[0].PointsText == "100" && logic.FindById(1).Points == 100,
+                "MVVM editor does not change list or model before Save");
+            editor.SaveCommand.Execute(null);
+            check(list.Drivers[0].PointsText == "150" && logic.FindById(1).Points == 150,
                 "MVVM Save synchronizes model");
 
-            viewModel.FilterTeam = "ferrari";
-            viewModel.FilterCommand.Execute(null);
-            check(viewModel.Drivers.Single().Team == "Ferrari", "MVVM Filter");
-            viewModel.LoadCommand.Execute(null);
-            check(viewModel.Drivers.Count == 2, "MVVM reset filter");
+            list.FilterTeam = "ferrari";
+            list.FilterCommand.Execute(null);
+            check(list.Drivers.Single().Team == "Ferrari", "MVVM Filter");
+            list.LoadCommand.Execute(null);
+            check(list.Drivers.Count == 2, "MVVM reset filter");
 
-            viewModel.AverageCommand.Execute(null);
-            check(viewModel.AveragePoints == 175.0.ToString("F2", CultureInfo.CurrentCulture), "MVVM Average");
+            list.AverageCommand.Execute(null);
+            check(list.AveragePoints == 175.0.ToString("F2", CultureInfo.CurrentCulture), "MVVM Average");
 
-            viewModel.SelectedDriver = viewModel.Drivers[0];
-            viewModel.DeleteCommand.Execute(null);
-            check(viewModel.Drivers.Count == 1 && logic.FindById(1) == null, "MVVM Delete");
-            check(viewModel.SelectedDriver == null && viewModel.AveragePoints == "—",
+            list.SelectedDriver = list.Drivers[0];
+            list.DeleteCommand.Execute(null);
+            check(list.Drivers.Count == 1 && logic.FindById(1) == null, "MVVM Delete");
+            check(list.SelectedDriver == null && list.AveragePoints == "—",
                 "MVVM Delete resets selection and average");
 
-            viewModel.Dispose();
+            manager.Dispose();
             logic.AddDriver("Макс Ферстаппен", "Red Bull Racing", 300);
-            check(viewModel.Drivers.Count == 1, "MVVM Dispose unsubscribes from model");
+            check(list.Drivers.Count == 1, "MVVM Dispose unsubscribes from model");
         }
 
         private static void DtoNotifies(Action<bool, string> check)
@@ -94,13 +114,11 @@ namespace F1DriverSystem.Tests
                 "DTO notifies once per change");
         }
 
-        private static void Add(DriversViewModel viewModel, string name, string team, string points)
+        private static void Fill(IDriverEditScreen editor, string name, string team, string points)
         {
-            viewModel.NewCommand.Execute(null);
-            viewModel.Draft.Name = name;
-            viewModel.Draft.Team = team;
-            viewModel.Draft.PointsText = points;
-            viewModel.SaveCommand.Execute(null);
+            editor.Driver.Name = name;
+            editor.Driver.Team = team;
+            editor.Driver.PointsText = points;
         }
     }
 }

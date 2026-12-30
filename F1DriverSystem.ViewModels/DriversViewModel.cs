@@ -18,15 +18,11 @@ namespace F1DriverSystem.ViewModels
         private readonly EventHandler driversChangedHandler;
         private readonly DelegateCommand editCommand;
         private readonly DelegateCommand deleteCommand;
-        private readonly DelegateCommand saveCommand;
-        private readonly DelegateCommand cancelCommand;
 
         private EditableDriverDto selectedDriver;
-        private EditableDriverDto draft;
         private string filterTeam;
         private string averagePoints = NoAverage;
         private string status;
-        private bool listIsActual;
 
         public DriversViewModel(ILogic logic)
         {
@@ -35,23 +31,19 @@ namespace F1DriverSystem.ViewModels
             LoadCommand = new DelegateCommand(Load);
             FilterCommand = new DelegateCommand(Filter);
             AverageCommand = new DelegateCommand(CalculateAverage);
-            NewCommand = new DelegateCommand(StartNew);
-            editCommand = new DelegateCommand(StartEdit, () => SelectedDriver != null);
+            NewCommand = new DelegateCommand(RequestNew);
+            editCommand = new DelegateCommand(RequestEdit, () => SelectedDriver != null);
             deleteCommand = new DelegateCommand(Delete, () => SelectedDriver != null);
-            saveCommand = new DelegateCommand(Save, () => Draft != null);
-            cancelCommand = new DelegateCommand(Cancel, () => Draft != null);
 
             driversChangedHandler = (sender, e) => OnDriversChanged();
             this.logic.DriversChanged += driversChangedHandler;
         }
 
+        public event Action<EditableDriverDto> EditorRequested;
+
         public BindingList<EditableDriverDto> Drivers { get; } = new BindingList<EditableDriverDto>();
 
-        public IReadOnlyList<string> Teams { get; } = new[]
-        {
-            "Mercedes", "Ferrari", "McLaren", "Red Bull Racing", "Racing Bulls",
-            "Alpine", "Haas F1 Team", "Audi", "Williams", "Aston Martin", "Cadillac"
-        };
+        public IReadOnlyList<string> Teams { get { return TeamList.All; } }
 
         public EditableDriverDto SelectedDriver
         {
@@ -63,19 +55,6 @@ namespace F1DriverSystem.ViewModels
                 Notify(nameof(SelectedDriver));
                 editCommand.RaiseCanExecuteChanged();
                 deleteCommand.RaiseCanExecuteChanged();
-            }
-        }
-
-        public EditableDriverDto Draft
-        {
-            get { return draft; }
-            private set
-            {
-                if (draft == value) return;
-                draft = value;
-                Notify(nameof(Draft));
-                saveCommand.RaiseCanExecuteChanged();
-                cancelCommand.RaiseCanExecuteChanged();
             }
         }
 
@@ -122,10 +101,6 @@ namespace F1DriverSystem.ViewModels
 
         public ICommand DeleteCommand { get { return deleteCommand; } }
 
-        public ICommand SaveCommand { get { return saveCommand; } }
-
-        public ICommand CancelCommand { get { return cancelCommand; } }
-
         public void Load()
         {
             if (ShowDrivers(logic.GetAllDrivers))
@@ -163,109 +138,51 @@ namespace F1DriverSystem.ViewModels
             }
         }
 
-        private void StartNew()
+        private void RequestNew()
         {
-            Draft = new EditableDriverDto(0) { PointsText = "0" };
-            Status = "Заполните данные нового гонщика.";
+            EditorRequested?.Invoke(new EditableDriverDto(0) { PointsText = "0" });
         }
 
-        private void StartEdit()
+        private void RequestEdit()
         {
+            Driver driver;
             try
             {
-                Driver driver = logic.FindById(SelectedDriver.Id);
-                if (driver == null)
-                {
-                    Status = "Гонщик не найден. Обновите список.";
-                    return;
-                }
-
-                Draft = EditableDriverMapper.ToDto(driver);
-                Status = "Измените данные и нажмите «Сохранить».";
+                driver = logic.FindById(SelectedDriver.Id);
             }
             catch (Exception ex)
             {
                 Status = "Не удалось открыть гонщика: " + ex.Message;
-            }
-        }
-
-        private void Cancel()
-        {
-            Draft = null;
-            Status = "Изменения отменены.";
-        }
-
-        private void Save()
-        {
-            int points;
-            if (string.IsNullOrWhiteSpace(Draft.Name))
-            {
-                Status = "Введите имя гонщика.";
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(Draft.Team))
-            {
-                Status = "Введите команду.";
-                return;
-            }
-            if (!EditableDriverMapper.TryGetPoints(Draft, out points))
-            {
-                Status = "Очки должны быть целым неотрицательным числом.";
                 return;
             }
 
-            bool isNew = Draft.Id == 0;
-            try
+            if (driver == null)
             {
-                bool saved = isNew
-                    ? logic.AddDriver(Draft.Name, Draft.Team, points)
-                    : logic.UpdateDriver(Draft.Id, Draft.Name, Draft.Team, points);
-                if (!saved)
-                {
-                    Status = "Не удалось сохранить: проверьте данные и наличие гонщика в списке.";
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                Status = "Не удалось сохранить: " + ex.Message;
+                Status = "Гонщик не найден. Обновите список.";
                 return;
             }
 
-            Draft = null;
-            ReportChange(isNew ? "Гонщик добавлен." : "Данные гонщика изменены.");
+            EditorRequested?.Invoke(EditableDriverMapper.ToDto(driver));
         }
 
         private void Delete()
         {
-            int id = SelectedDriver.Id;
             try
             {
-                if (!logic.DeleteDriver(id))
-                {
+                if (!logic.DeleteDriver(SelectedDriver.Id))
                     Status = "Гонщик не найден. Обновите список.";
-                    return;
-                }
             }
             catch (Exception ex)
             {
                 Status = "Не удалось удалить: " + ex.Message;
-                return;
             }
-
-            if (Draft != null && Draft.Id == id) Draft = null;
-            ReportChange("Гонщик удалён.");
         }
 
         private void OnDriversChanged()
         {
             AveragePoints = NoAverage;
-            listIsActual = ShowDrivers(logic.GetAllDrivers);
-        }
-
-        private void ReportChange(string message)
-        {
-            Status = listIsActual ? message : message + " Список не обновился, нажмите «Все гонщики».";
+            if (ShowDrivers(logic.GetAllDrivers))
+                Status = "Изменения сохранены. Гонщиков в списке: " + Drivers.Count + ".";
         }
 
         private bool ShowDrivers(Func<List<Driver>> read)
